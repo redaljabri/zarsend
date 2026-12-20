@@ -1,5 +1,5 @@
 // يخلي التطبيق يفتح بسرعة حتى بدون انترنت (الإرسال يحتاج انترنت طبعاً)
-const V = "zarsend-v16";
+const V = "zarsend-v17";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "tg.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
@@ -9,7 +9,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   // الشبكة أول (حتى التحديثات توصل)، وإذا ماكو انترنت من الذاكرة
-  e.respondWith(fetch(e.request).then((r) => {
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then((r) => {
     const cp = r.clone(); caches.open(V).then((c) => c.put(e.request, cp)); return r;
   }).catch(() => caches.match(e.request).then((r) => r || caches.match("index.html"))));
 });
