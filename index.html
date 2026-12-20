@@ -38,7 +38,14 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 .tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px}
 .tile b{font-size:17px;display:block;margin-top:14px}
 .tile small{color:var(--mut);font-size:12.5px}
-.ic.g{background:#14532d}.ic.b{background:#0c4a6e}.ic.p{background:#4c1d95}.ic.o{background:#7c2d12}
+.tile{justify-content:flex-start}
+.tile .ic svg{width:30px;height:30px}
+.tile .ic .bd{stroke:none}
+.ic.g .bd{fill:#15803d}.ic.b .bd{fill:#0369a1}.ic.p .bd{fill:#6d28d9}.ic.o .bd{fill:#c2410c}
+.req{list-style:none;margin-top:8px}
+.req li{color:var(--mut);font-size:12.5px;line-height:1.75;padding-right:12px;position:relative}
+.req li::before{content:"";position:absolute;right:0;top:.72em;width:5px;height:5px;border-radius:50%;background:#64748b}
+.ic.g{background:#166534}.ic.b{background:#075985}.ic.p{background:#5b21b6}.ic.o{background:#9a3412}
 .install{margin-top:22px;background:#172554;border:1px solid #1e3a8a;border-radius:16px;padding:14px;font-size:14px;line-height:1.7;display:none}
 
 /* ---------- السجل ---------- */
@@ -138,13 +145,13 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <div class="sec">الحوضيات</div>
   <div class="grid">
-    <button class="tile" data-flow="updTank"><div class="ic g">🔄</div><div><b>تحديث حوضية</b><small>خمس صور ورقم الحوضية</small></div></button>
-    <button class="tile" data-flow="addTank"><div class="ic b">➕</div><div><b>إضافة حوضية</b><small>سبع صور ورقم الحوضية</small></div></button>
+    <button class="tile" data-flow="updTank"><div class="ic g"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 -1)"><path d="M2.5 7.5a3.5 3.5 0 0 1 3.5-3.5h4a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1-3.5-3.5Z"/><path d="M13.5 6h3.2l2.8 3.6V13h-6Z"/><path d="M2 13h17.5"/><circle cx="6" cy="15.5" r="1.8"/><circle cx="15.5" cy="15.5" r="1.8"/></g><g transform="translate(15.2 15.2)"><circle r="5.6" class="bd"/><path d="M-2.6-.4a2.7 2.7 0 0 1 4.8-1.6M2.6.4a2.7 2.7 0 0 1-4.8 1.6M2.4-3.3v1.6H.8M-2.4 3.3V1.7H-.8"/></g></svg></div><div><b>تحديث حوضية</b><ul class="req" data-req="updTank"></ul></div></button>
+    <button class="tile" data-flow="addTank"><div class="ic b"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 -1)"><path d="M2.5 7.5a3.5 3.5 0 0 1 3.5-3.5h4a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1-3.5-3.5Z"/><path d="M13.5 6h3.2l2.8 3.6V13h-6Z"/><path d="M2 13h17.5"/><circle cx="6" cy="15.5" r="1.8"/><circle cx="15.5" cy="15.5" r="1.8"/></g><g transform="translate(15.2 15.2)"><circle r="5.6" class="bd"/><path d="M0-2.7v5.4M-2.7 0h5.4"/></g></svg></div><div><b>إضافة حوضية</b><ul class="req" data-req="addTank"></ul></div></button>
   </div>
   <div class="sec">الأسماء</div>
   <div class="grid">
-    <button class="tile" data-flow="updName"><div class="ic p">✏️</div><div><b>تحديث اسم</b><small>أربع صور والاسم</small></div></button>
-    <button class="tile" data-flow="addName"><div class="ic o">👤</div><div><b>إضافة اسم</b><small>أربع صور والاسم</small></div></button>
+    <button class="tile" data-flow="updName"><div class="ic p"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><circle cx="9" cy="7" r="3.4"/><path d="M2.8 19c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/></g><g transform="translate(15.6 15.2)"><circle r="5.6" class="bd"/><path d="M-2.5 2.6l.5-2 3.2-3.2 1.5 1.5L-.5 2.1Z"/></g></svg></div><div><b>تحديث اسم</b><ul class="req" data-req="updName"></ul></div></button>
+    <button class="tile" data-flow="addName"><div class="ic o"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><circle cx="9" cy="7" r="3.4"/><path d="M2.8 19c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/></g><g transform="translate(15.2 15.2)"><circle r="5.6" class="bd"/><path d="M0-2.7v5.4M-2.7 0h5.4"/></g></svg></div><div><b>إضافة اسم</b><ul class="req" data-req="addName"></ul></div></button>
   </div>
   <button class="logbtn" id="logOpen"><span>🕘 السجل</span><small id="logCount"></small></button>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
@@ -632,6 +639,16 @@ $("logList").addEventListener("click", (e) => {
   navigator.clipboard.writeText(t).then(() => toast("✓ تمّ النسخ"), () => toast("تعذّر النسخ"));
 });
 logCount();
+
+// قائمة المطلوب بكل زر بالرئيسية (من الخطوات نفسها)
+document.querySelectorAll("[data-req]").forEach((ul) => {
+  const f = FLOWS[ul.dataset.req];
+  const SHORT = {"screen": "صورة الحاسوب", "voucher": "صورة المستند", "tonnage": "صورة الطوناج", "regF": "صورة السنوية الأمامية", "regB": "صورة السنوية الخلفية", "idF": "البطاقة الوطنية الأمامية", "idB": "البطاقة الوطنية الخلفية", "carF": "صورة السيارة الأمامية", "carS": "صورة السيارة الجانبية"};
+  const items = f.steps.map((k) => SHORT[k]);
+  if (f.fields === plateField) items.push("رقم الحوضية");
+  else items.push("الاسم الرباعي واللقب", "اسم الأم الثلاثي");
+  ul.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+});
 
 // ======================= الأزرار =======================
 document.querySelectorAll("[data-flow]").forEach((b) => b.addEventListener("click", () => startFlow(b.dataset.flow)));
