@@ -165,7 +165,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <button class="logbtn" id="tgOpen"><span>✈︎ حساب تليغرام</span><small id="tgState"></small></button>
   <button class="logbtn" id="logOpen" style="margin-top:12px"><span>🕘 السجل</span><small id="logCount"></small></button>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 19</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 20</div>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
@@ -729,7 +729,7 @@ function tgView(view, extra) {
     B.innerHTML = `<p>${esc((extra && extra.how) || "أرسل تليغرام رمزًا إلى حسابك، أدخِله هنا.")}</p>
     <div class="fld"><label>الرمز</label><input id="tgIn" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>${err}
     <button class="send" id="tgGo">دخول</button>
-    ${extra && extra.next ? `<button class="alt" id="tgResend">لم يصل الرمز؟ أعِد الإرسال ${esc(extra.next)}</button>` : ""}`;
+    ${extra && extra.next ? `<button class="alt" id="tgResend">لم يصل الرمز؟ أعِد الإرسال${extra.next.trim() ? " " + esc(extra.next) : ""}</button>` : ""}`;
     if ($("tgResend")) $("tgResend").onclick = () => { const r = tgWait; tgWait = null; tgView("busy"); r && r("\u0000resend"); };
   }
   if (view === "pass") B.innerHTML = `<p>حسابك محميّ بالتحقّق بخطوتين، أدخِل كلمة المرور.${extra ? " (التلميح: " + esc(extra) + ")" : ""}</p>
@@ -778,7 +778,7 @@ async function tgLogin() {
       tgFail("تليغرام يطلب ربط بريد إلكتروني بهذا الحساب قبل الدخول من تطبيق جديد. أضِف «بريد الدخول» من إعدادات تليغرام (الخصوصية والأمان) ثم أعِد المحاولة."); return;
     }
     while (!user) {                              // الرمز
-      const v = await tgAsk("code", { err, how: tgHow(sent.type), next: sent.nextType ? tgNextHow(sent.nextType) : "" });
+      const v = await tgAsk("code", { err, how: tgHow(sent.type), next: sent.nextType ? (tgNextHow(sent.nextType) || " ") : " " });
       if (v === "\u0000resend") {
         try { sent = await c.invoke(new Api.auth.ResendCode({ phoneNumber: phone, phoneCodeHash: sent.phoneCodeHash })); err = null; }
         catch (e) { err = tgErrText(e); }
