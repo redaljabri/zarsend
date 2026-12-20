@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZAR Send">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>ZAR Send</title>
+<style>
+:root{
+  --bg:#0b1120; --card:#111a2e; --card2:#16223b; --line:#23314f; --txt:#e8edf7; --mut:#93a0b8;
+  --acc:#22c55e; --acc2:#16a34a; --warn:#f59e0b; --err:#ef4444; --blue:#38bdf8;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* ---------- الرئيسية ---------- */
+#home{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 18px);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;margin:6px 4px 22px}
+.brand img{width:46px;height:46px;border-radius:12px}
+.brand h1{font-size:24px;font-weight:800;letter-spacing:.3px;direction:ltr}
+.brand p{color:var(--mut);font-size:13px;margin-top:2px}
+.sec{color:var(--mut);font-size:13px;font-weight:700;margin:18px 6px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:18px 14px 16px;text-align:right;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px}
+.tile b{font-size:17px;display:block;margin-top:14px}
+.tile small{color:var(--mut);font-size:12.5px}
+.ic.g{background:#14532d}.ic.b{background:#0c4a6e}.ic.p{background:#4c1d95}.ic.o{background:#7c2d12}
+.install{margin-top:22px;background:#172554;border:1px solid #1e3a8a;border-radius:16px;padding:14px;font-size:14px;line-height:1.7;display:none}
+
+/* ---------- السجل ---------- */
+.logbtn{margin-top:22px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700}
+.logbtn small{color:var(--mut);font-weight:400;font-size:13px}
+#log{padding:calc(var(--st) + 10px) 16px calc(var(--sb) + 16px);overflow-y:auto}
+.lg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;width:100%;text-align:right}
+.lg time{display:block;color:var(--mut);font-size:12.5px;margin-bottom:6px;direction:rtl}
+.lg div{white-space:pre-wrap;line-height:1.7;font-size:15.5px}
+.lgday{color:var(--mut);font-size:13px;font-weight:700;margin:16px 6px 8px}
+.empty{color:var(--mut);text-align:center;margin-top:30vh}
+.clr{margin:18px auto 0;display:block;color:var(--err);font-size:14px;padding:10px}
+
+/* ---------- الكاميرا ---------- */
+#cam{background:#000}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55)}
+.frame i{position:absolute;width:34px;height:34px;border:4px solid #fff}
+.frame i:nth-child(1){top:-3px;right:-3px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.frame i:nth-child(2){top:-3px;left:-3px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.frame i:nth-child(3){bottom:-3px;right:-3px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.frame i:nth-child(4){bottom:-3px;left:-3px;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.frame.none{box-shadow:none;width:0!important;height:0!important}
+.camtop{position:absolute;top:0;left:0;right:0;padding:calc(var(--st) + 10px) 14px 14px;background:linear-gradient(#000c,#0000);display:flex;flex-direction:column;align-items:center;gap:8px}
+.camtop .row{display:flex;width:100%;align-items:center;justify-content:space-between}
+.x{width:40px;height:40px;border-radius:50%;background:#0008;font-size:20px;display:grid;place-items:center}
+.dots{display:flex;gap:5px}
+.dots span{width:8px;height:8px;border-radius:4px;background:#fff5;transition:all .2s}
+.dots span.d{background:var(--acc)}
+.dots span.c{width:22px;background:#fff}
+.label{background:#fff;color:#0b1120;font-weight:800;font-size:18px;padding:9px 18px;border-radius:999px;box-shadow:0 4px 20px #0006;text-align:center}
+.hint{color:#fffd;font-size:13.5px;text-shadow:0 1px 3px #000}
+.cambot{position:absolute;bottom:0;left:0;right:0;padding:18px 26px calc(var(--sb) + 22px);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#0000,#000c)}
+.shutter{width:78px;height:78px;border-radius:50%;border:5px solid #fff;padding:5px;transition:transform .1s}
+.shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
+.shutter:active{transform:scale(.92)}
+.side{width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#fffc}
+.side .x{width:50px;height:50px;font-size:22px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.choose{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;background:#0b1120}
+.choose.on{display:flex}
+.choose .label{margin-bottom:12px}
+.big{width:100%;max-width:340px;padding:18px;border-radius:18px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.big.pri{background:var(--acc);color:#052e16}
+.big.sec2{background:var(--card2);border:1px solid var(--line)}
+.camerr{position:absolute;left:20px;right:20px;top:40%;background:#7f1d1d;padding:16px;border-radius:14px;line-height:1.7;display:none;text-align:center}
+
+/* ---------- المراجعة ---------- */
+#review{background:#000}
+.rvtop{padding:calc(var(--st) + 12px) 16px 10px;text-align:center}
+.rvtop .label{display:inline-block}
+.rvtop .hint{margin-top:8px}
+.stage{position:relative;flex:1;margin:6px 10px;touch-action:none}
+#rvc{position:absolute}
+#rvsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.h{fill:#22c55e33;stroke:#fff;stroke-width:3}
+.loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 24px #000a;display:none;top:10px;overflow:hidden}
+.rvbot{padding:12px 18px calc(var(--sb) + 18px);display:flex;gap:12px}
+.rvbot button{flex:1;padding:17px;border-radius:16px;font-size:17px;font-weight:800}
+.retake{background:#1f2937}
+.ok{background:var(--acc);color:#052e16}
+.busy{position:absolute;inset:0;display:none;place-items:center;background:#0008;font-weight:700}
+
+/* ---------- الملخص ---------- */
+#sum{padding:calc(var(--st) + 10px) 16px 0;overflow-y:auto}
+.sumhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sumhead h2{font-size:21px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.th{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#1e293b;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th span{position:absolute;bottom:0;left:0;right:0;font-size:10.5px;padding:3px 4px;background:#000b;text-align:center;line-height:1.3}
+.th em{position:absolute;top:4px;left:4px;background:#000a;border-radius:8px;font-size:11px;font-style:normal;padding:1px 6px}
+.fld{margin-top:16px}
+.fld label{display:block;font-size:13.5px;color:var(--mut);margin:0 4px 7px;font-weight:700}
+.fld input,.fld textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:15px 14px;color:var(--txt);font-size:18px;outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--acc)}
+.fld input.ltr{direction:ltr;text-align:center;font-weight:800;letter-spacing:2px;font-size:22px}
+.fld textarea{font-size:16px;line-height:1.6;min-height:92px;resize:none}
+.warn{color:var(--warn);font-size:12.5px;margin:6px 6px 0;min-height:16px}
+.sendbar{position:sticky;bottom:0;padding:16px 0 calc(var(--sb) + 16px);background:linear-gradient(#0b112000,var(--bg) 30%)}
+.send{width:100%;padding:19px;border-radius:18px;background:var(--blue);color:#082f49;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px}
+.send:disabled{opacity:.45}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 110px);transform:translateX(-50%) translateY(20px);background:#111827ee;border:1px solid #334155;padding:12px 18px;border-radius:14px;font-size:14.5px;opacity:0;transition:all .25s;pointer-events:none;z-index:9;max-width:88vw;text-align:center;line-height:1.6}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#done{align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center}
+#done .ck{width:96px;height:96px;border-radius:50%;background:#14532d;display:grid;place-items:center;font-size:50px}
+#done p{color:var(--mut);line-height:1.8}
+</style>
+</head>
+<body>
+
+<!-- الرئيسية -->
+<section id="home" class="screen on">
+  <div class="brand">
+    <img src="icons/icon-180.png" alt="">
+    <div><h1>ZAR Send</h1><p>صوّر وأرسل للكروب بثواني</p></div>
+  </div>
+  <div class="sec">الحوضيات</div>
+  <div class="grid">
+    <button class="tile" data-flow="updTank"><div class="ic g">🔄</div><div><b>تحديث حوضية</b><small>5 صور + الرقم</small></div></button>
+    <button class="tile" data-flow="addTank"><div class="ic b">➕</div><div><b>إضافة حوضية</b><small>7 صور + الرقم</small></div></button>
+  </div>
+  <div class="sec">الأسماء</div>
+  <div class="grid">
+    <button class="tile" data-flow="updName"><div class="ic p">✏️</div><div><b>تحديث اسم</b><small>4 صور + الاسم</small></div></button>
+    <button class="tile" data-flow="addName"><div class="ic o">👤</div><div><b>إضافة اسم</b><small>4 صور + الاسم</small></div></button>
+  </div>
+  <button class="logbtn" id="logOpen"><span>🕘 السجل</span><small id="logCount"></small></button>
+  <div class="install" id="install">📲 <b>حتى يصير تطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> بالأسفل ← <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+</section>
+
+<!-- الكاميرا -->
+<section id="cam" class="screen">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="frame" id="frame"><i></i><i></i><i></i><i></i></div>
+  <div class="camtop">
+    <div class="row"><button class="x" id="camClose">✕</button><div class="dots" id="dots"></div><div style="width:40px"></div></div>
+    <div class="label" id="camLabel"></div>
+    <div class="hint" id="camHint"></div>
+  </div>
+  <div class="cambot">
+    <div class="side"><button class="x" id="camGal">🖼️</button>الاستوديو</div>
+    <button class="shutter" id="shutter"><span></span></button>
+    <div class="side"><button class="x" id="camBack">↩︎</button>رجوع</div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <div class="camerr" id="camErr">ما كدرت أفتح الكاميرا.<br>اسمح للكاميرا من الإعدادات، أو اختار الصورة من الاستوديو 🖼️</div>
+  <div class="choose" id="choose">
+    <div class="label" id="chLabel"></div>
+    <button class="big pri" id="chCam">📷 صوّر بالكاميرا</button>
+    <button class="big sec2" id="chGal">🖼️ اختار من الاستوديو</button>
+    <button class="big sec2" id="chBack" style="max-width:200px;padding:13px;font-size:15px">↩︎ رجوع</button>
+  </div>
+</section>
+
+<!-- المراجعة -->
+<section id="review" class="screen">
+  <div class="rvtop"><div class="label" id="rvLabel"></div><div class="hint" id="rvHint"></div></div>
+  <div class="stage" id="stage">
+    <canvas id="rvc"></canvas>
+    <svg id="rvsvg"></svg>
+    <canvas class="loupe" id="loupe" width="240" height="240"></canvas>
+  </div>
+  <div class="rvbot"><button class="retake" id="rvRetake">↺ إعادة</button><button class="ok" id="rvOk">قبول ✓</button></div>
+  <div class="busy" id="busy">⏳ لحظة…</div>
+</section>
+
+<!-- الملخص -->
+<section id="sum" class="screen">
+  <div class="sumhead"><h2 id="sumTitle"></h2><button class="x" id="sumClose" style="background:#1e293b">✕</button></div>
+  <div class="thumbs" id="thumbs"></div>
+  <div id="fields"></div>
+  <div class="fld"><label>الرسالة</label><textarea id="msg"></textarea></div>
+  <div class="sendbar"><button class="send" id="send">✈︎ إرسال إلى تليغرام</button></div>
+</section>
+
+<!-- تم -->
+<section id="done" class="screen">
+  <div class="ck">✓</div>
+  <h2>انرسلت</h2>
+  <p id="doneTxt">إذا الكتابة ما طلعت ويا الصور بتليغرام، الصقها (منسوخة جاهزة).</p>
+  <button class="big pri" id="doneHome">🏠 الرئيسية</button>
+</section>
+
+<!-- السجل -->
+<section id="log" class="screen">
+  <div class="sumhead"><h2>🕘 السجل</h2><button class="x" id="logClose" style="background:#1e293b">✕</button></div>
+  <div id="logList"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+"use strict";
+// ======================= الإعدادات =======================
+const DOCS = {
+  screen: { label: "صورة شاشة الكمبيوتر", hint: "خلي الصفحة داخل الإطار", kind: "screen" },
+  voucher:{ label: "صورة ورقة المستند",   hint: "خلي الورقة كلها داخل الإطار", kind: "paper" },
+  tonnage:{ label: "صورة الطوناج",         hint: "خلي الورقة كلها داخل الإطار", kind: "paper" },
+  regF:   { label: "السنوية - الوجه الأمامي", hint: "خلي السنوية داخل الإطار", kind: "card" },
+  regB:   { label: "السنوية - الوجه الخلفي",  hint: "خلي السنوية داخل الإطار", kind: "card" },
+  idF:    { label: "البطاقة الوطنية - الأمامية", hint: "خلي البطاقة داخل الإطار", kind: "card" },
+  idB:    { label: "البطاقة الوطنية - الخلفية",  hint: "خلي البطاقة داخل الإطار", kind: "card" },
+  carF:   { label: "صورة السيارة - من الأمام", hint: "", kind: "photo" },
+  carS:   { label: "صورة السيارة - من الجنب",  hint: "", kind: "photo" },
+};
+const nameFields = [
+  { id: "name", label: "الاسم الرباعي", ph: "محمد علي محمد حسن" },
+  { id: "surname", label: "اللقب", ph: "الجابري", optional: true },
+  { id: "mother", label: "اسم الأم الثلاثي", ph: "حمدية حسن محمد" },
+];
+const plateField = [{ id: "plate", label: "رقم الحوضية", ph: "11X1111", ltr: true }];
+const nameMsg = (t, v) => `${t} : ${[v.name, v.surname].filter(Boolean).join(" ")}\nاسم الام : ${v.mother || ""}`;
+const FLOWS = {
+  updTank: { title: "تحديث حوضية", steps: ["screen", "voucher", "tonnage", "regF", "regB"], fields: plateField,
+             msg: (v) => `تحديث الحوضية المرقمة : ${v.plate || ""}` },
+  addTank: { title: "إضافة حوضية", steps: ["screen", "voucher", "tonnage", "regF", "regB", "carF", "carS"], fields: plateField,
+             msg: (v) => `اضافة الحوضية المرقمة : ${v.plate || ""}` },
+  updName: { title: "تحديث اسم", steps: ["screen", "idF", "idB", "voucher"], fields: nameFields, msg: (v) => nameMsg("تحديث اسم", v) },
+  addName: { title: "إضافة اسم", steps: ["screen", "idF", "idB", "voucher"], fields: nameFields, msg: (v) => nameMsg("اضافة اسم", v) },
+};
+const CARD = 85.6 / 54;     // قياس البطاقة/السنوية
+
+// ======================= أدوات =======================
+const $ = (id) => document.getElementById(id);
+const show = (id) => { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); };
+let toastT;
+function toast(t, ms = 2200) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), ms); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+// ======================= الحالة =======================
+const S = { flow: null, key: null, idx: 0, shots: {}, vals: {}, returnToSum: false, msgEdited: false };
+function startFlow(k) {
+  S.flow = FLOWS[k]; S.key = k; S.idx = 0; S.vals = {}; S.msgEdited = false; S.returnToSum = false;
+  for (const s of Object.values(S.shots)) URL.revokeObjectURL(s.url);
+  S.shots = {};
+  openStep();
+}
+const curDoc = () => S.flow.steps[S.idx];
+
+// ======================= الكاميرا =======================
+let stream = null;
+async function camOn() {
+  if (stream && stream.active) return true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+    const v = $("video"); v.srcObject = stream; await v.play().catch(() => {});
+    $("camErr").style.display = "none";
+    return true;
+  } catch (e) { $("camErr").style.display = "block"; return false; }
+}
+function camOff() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; $("video").srcObject = null; }
+
+function layoutFrame(kind) {
+  const f = $("frame"), W = innerWidth, H = innerHeight;
+  f.classList.toggle("none", kind === "photo");
+  let w, h;
+  if (kind === "paper") { h = Math.min(H * 0.62, W * 0.86 * 1.414); w = h / 1.414; }
+  else if (kind === "card") { w = W * 0.88; h = w / CARD; }
+  else if (kind === "screen") { w = W * 0.92; h = Math.min(w / 1.45, H * 0.6); }
+  else { w = 0; h = 0; }
+  f.style.width = w + "px"; f.style.height = h + "px";
+}
+function renderDots() {
+  $("dots").innerHTML = S.flow.steps.map((k, i) => `<span class="${i < S.idx ? "d" : i === S.idx ? "c" : ""}"></span>`).join("");
+}
+async function openStep() {
+  const d = DOCS[curDoc()];
+  show("cam"); renderDots();
+  $("camLabel").textContent = `${S.idx + 1}/${S.flow.steps.length} · ${d.label}`;
+  $("camHint").textContent = d.hint;
+  layoutFrame(d.kind);
+  if (d.kind === "photo") {
+    $("chLabel").textContent = d.label;
+    $("choose").classList.add("on");
+    return;
+  }
+  $("choose").classList.remove("on");
+  await camOn();
+}
+
+// إطار الشاشة ← بكسلات الفيديو (الفيديو object-fit:cover)
+function frameInVideo() {
+  const v = $("video"), vw = v.videoWidth, vh = v.videoHeight;
+  const r = $("frame").getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  const sc = Math.max(W / vw, H / vh), ox = (W - vw * sc) / 2, oy = (H - vh * sc) / 2;
+  return { x: (r.left - ox) / sc, y: (r.top - oy) / sc, w: r.width / sc, h: r.height / sc };
+}
+async function shoot() {
+  const v = $("video");
+  if (!v.videoWidth) { toast("الكاميرا بعدها ما اشتغلت"); return; }
+  const fl = $("flash"); fl.style.transition = "none"; fl.style.opacity = ".85"; await nextFrame(); fl.style.transition = ""; fl.style.opacity = "0";
+  const d = DOCS[curDoc()];
+  let src = document.createElement("canvas");
+  if (d.kind === "photo") {
+    src.width = v.videoWidth; src.height = v.videoHeight; src.getContext("2d").drawImage(v, 0, 0);
+    return review(src, null);
+  }
+  const fr = frameInVideo();
+  const mx = fr.w * 0.12, my = fr.h * 0.12;           // شوية برا الإطار حتى نلكه حافة الورقة
+  const x0 = Math.max(0, fr.x - mx), y0 = Math.max(0, fr.y - my);
+  const x1 = Math.min(v.videoWidth, fr.x + fr.w + mx), y1 = Math.min(v.videoHeight, fr.y + fr.h + my);
+  src.width = Math.round(x1 - x0); src.height = Math.round(y1 - y0);
+  src.getContext("2d").drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, src.width, src.height);
+  const inner = [[fr.x - x0, fr.y - y0], [fr.x - x0 + fr.w, fr.y - y0], [fr.x - x0 + fr.w, fr.y - y0 + fr.h], [fr.x - x0, fr.y - y0 + fr.h]];
+  review(src, inner);
+}
+
+// ======================= كشف حواف الورقة =======================
+function detectQuad(cv, fallback, band = 0.33) {
+  const W0 = cv.width, H0 = cv.height;
+  const s = Math.min(1, 360 / Math.max(W0, H0));
+  const w = Math.max(40, Math.round(W0 * s)), h = Math.max(40, Math.round(H0 * s));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data;
+  let g = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114;
+  for (let pass = 0; pass < 2; pass++) {               // تنعيم
+    const o = Float32Array.from(g);                  // الأطراف تبقى مثل ما هي (لا تصير حافة وهمية)
+    for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+      let sm = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) sm += g[(yy + dy) * w + xx + dx];
+      o[yy * w + xx] = sm / 9;
+    }
+    g = o;
+  }
+  const gx = new Float32Array(w * h), gy = new Float32Array(w * h);
+  const vals = [];
+  for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+    const i = yy * w + xx;
+    const a = g[i - w - 1], b = g[i - w], cc = g[i - w + 1], d = g[i - 1], f = g[i + 1], gg = g[i + w - 1], hh = g[i + w], ii = g[i + w + 1];
+    gx[i] = Math.abs((cc + 2 * f + ii) - (a + 2 * d + gg));
+    gy[i] = Math.abs((gg + 2 * hh + ii) - (a + 2 * b + cc));
+    if ((xx + yy) % 7 === 0) vals.push(gx[i] + gy[i]);
+  }
+  vals.sort((p, q) => p - q);
+  const T = Math.max(18, vals[Math.floor(vals.length * 0.97)] * 0.35);
+  // نلكه أقوى خط مستمر قريب من كل حافة (التغطية = نسبة النقاط القوية على الخط)
+  function best(horizontal, fromStart) {
+    const L = horizontal ? h : w, N = horizontal ? w : h, G = horizontal ? gy : gx;
+    const lo = fromStart ? 4 : Math.floor(L * (1 - band)), hi = fromStart ? Math.ceil(L * band) : L - 5;
+    const cands = [];
+    for (let a = lo; a <= hi; a += 1) for (let b = Math.max(lo, a - 25); b <= Math.min(hi, a + 25); b += 1) {
+      let hit = 0, n = 0;
+      for (let t = 4; t < N - 4; t += 2) {
+        const p = Math.round(a + (b - a) * t / N);
+        const v = horizontal ? G[p * w + t] : G[t * w + p];
+        if (v > T) hit++;
+        n++;
+      }
+      cands.push([hit / n, a, b]);
+    }
+    let top = 0; for (const k of cands) top = Math.max(top, k[0]);
+    if (top < 0.45) return null;
+    const good = cands.filter((k) => k[0] >= top * 0.8);
+    good.sort((p, q) => fromStart ? (p[1] + p[2]) - (q[1] + q[2]) : (q[1] + q[2]) - (p[1] + p[2]));
+    return good[0];
+  }
+  const tp = best(true, true), bt = best(true, false), lf = best(false, true), rt = best(false, false);
+  if (!tp || !bt || !lf || !rt) return { quad: fallback, auto: false };
+  const line = (horizontal, k) => horizontal ? [[0, k[1]], [w, k[2]]] : [[k[1], 0], [k[2], h]];
+  const X = (l1, l2) => {
+    const [[x1, y1], [x2, y2]] = l1, [[x3, y3], [x4, y4]] = l2;
+    const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+    return [(x1 + t * (x2 - x1)) / s, (y1 + t * (y2 - y1)) / s];
+  };
+  const T1 = line(true, tp), B1 = line(true, bt), L1 = line(false, lf), R1 = line(false, rt);
+  const q = [X(T1, L1), X(T1, R1), X(B1, R1), X(B1, L1)];
+  const area = Math.abs(q.reduce((acc, p, i) => { const n2 = q[(i + 1) % 4]; return acc + p[0] * n2[1] - n2[0] * p[1]; }, 0) / 2);
+  if (!(area > W0 * H0 * 0.25) || q.some((p) => !isFinite(p[0]) || p[0] < -5 || p[1] < -5 || p[0] > W0 + 5 || p[1] > H0 + 5))
+    return { quad: fallback, auto: false };
+  return { quad: q, auto: true };
+}
+
+// ======================= تعديل المنظور =======================
+function homography(src, dst) {           // dst(u,v) -> src(x,y)
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) {
+    const [u, v] = dst[i], [x, y] = src[i];
+    A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); B.push(x);
+    A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); B.push(y);
+  }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) {
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k];
+      B[r] -= f * B[c];
+    }
+  }
+  return B.map((b, i) => b / A[i][i]);
+}
+function warp(cv, q, kind) {
+  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let wq = (d(q[0], q[1]) + d(q[3], q[2])) / 2, hq = (d(q[0], q[3]) + d(q[1], q[2])) / 2;
+  let ratio = wq / hq;
+  if (kind === "card") ratio = ratio >= 1 ? CARD : 1 / CARD;
+  const LONG = kind === "card" ? 1400 : 1900;
+  const srcLong = Math.max(wq, hq), long = Math.min(LONG, Math.max(900, srcLong * 1.15));
+  const OW = Math.round(ratio >= 1 ? long : long * ratio), OH = Math.round(ratio >= 1 ? long / ratio : long);
+  const Hm = homography(q, [[0, 0], [OW, 0], [OW, OH], [0, OH]]);
+  const sx = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height), sp = sx.data, SW = cv.width, SH = cv.height;
+  const out = document.createElement("canvas"); out.width = OW; out.height = OH;
+  const ox = out.getContext("2d"), od = ox.createImageData(OW, OH), op = od.data;
+  for (let v = 0; v < OH; v++) for (let u = 0; u < OW; u++) {
+    const z = Hm[6] * u + Hm[7] * v + 1;
+    let x = (Hm[0] * u + Hm[1] * v + Hm[2]) / z, y = (Hm[3] * u + Hm[4] * v + Hm[5]) / z;
+    if (x < 0) x = 0; if (y < 0) y = 0; if (x > SW - 1.001) x = SW - 1.001; if (y > SH - 1.001) y = SH - 1.001;
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i0 = (y0 * SW + x0) * 4, i1 = i0 + SW * 4, o = (v * OW + u) * 4;
+    for (let k = 0; k < 3; k++)
+      op[o + k] = (sp[i0 + k] * (1 - fx) + sp[i0 + 4 + k] * fx) * (1 - fy) + (sp[i1 + k] * (1 - fx) + sp[i1 + 4 + k] * fx) * fy;
+    op[o + 3] = 255;
+  }
+  ox.putImageData(od, 0, 0);
+  return out;
+}
+function scaled(cv, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(cv.width, cv.height));
+  if (s === 1) return cv;
+  const o = document.createElement("canvas"); o.width = Math.round(cv.width * s); o.height = Math.round(cv.height * s);
+  o.getContext("2d").drawImage(cv, 0, 0, o.width, o.height); return o;
+}
+const toBlob = (cv, q = 0.86) => new Promise((r) => cv.toBlob(r, "image/jpeg", q));
+
+// ======================= شاشة المراجعة (سحب الزوايا) =======================
+const R = { cv: null, quad: null, scale: 1, ox: 0, oy: 0, drag: -1 };
+async function review(cv, inner) {
+  const d = DOCS[curDoc()];
+  R.cv = cv;
+  show("review");
+  $("rvLabel").textContent = d.label;
+  await nextFrame();
+  const st = $("stage").getBoundingClientRect();
+  R.scale = Math.min(st.width / cv.width, st.height / cv.height);
+  const dw = cv.width * R.scale, dh = cv.height * R.scale;
+  R.ox = (st.width - dw) / 2; R.oy = (st.height - dh) / 2;
+  const c = $("rvc"); c.width = Math.round(dw * devicePixelRatio); c.height = Math.round(dh * devicePixelRatio);
+  c.style.width = dw + "px"; c.style.height = dh + "px"; c.style.left = R.ox + "px"; c.style.top = R.oy + "px";
+  c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height);
+  if (d.kind === "photo") {
+    R.quad = null; $("rvsvg").innerHTML = ""; $("rvHint").textContent = "";
+    return;
+  }
+  const fb = inner || (() => { const mx = cv.width * 0.06, my = cv.height * 0.06; return [[mx, my], [cv.width - mx, my], [cv.width - mx, cv.height - my], [mx, cv.height - my]]; })();
+  const r = detectQuad(cv, fb, inner ? 0.33 : 0.42);
+  R.quad = r.quad.map((p) => [Math.min(cv.width, Math.max(0, p[0])), Math.min(cv.height, Math.max(0, p[1]))]);
+  $("rvHint").textContent = r.auto ? "لكيت حواف الورقة ✓ — إذا تريد عدّلها بسحب الزوايا" : "اسحب الزوايا على حواف الورقة";
+  drawQuad();
+}
+function drawQuad() {
+  const P = R.quad.map((p) => [R.ox + p[0] * R.scale, R.oy + p[1] * R.scale]);
+  $("rvsvg").innerHTML =
+    `<polygon points="${P.map((p) => p.join(",")).join(" ")}" fill="#22c55e22" stroke="#22c55e" stroke-width="3"/>` +
+    P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="17" class="h" data-i="${i}"/><circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff"/>`).join("");
+}
+function loupe(p) {
+  const L = $("loupe"), x = L.getContext("2d"), z = 3 / R.scale / devicePixelRatio;
+  const sz = 240 * z / 2.2;
+  x.fillStyle = "#000"; x.fillRect(0, 0, 240, 240);
+  x.drawImage(R.cv, p[0] - sz / 2, p[1] - sz / 2, sz, sz, 0, 0, 240, 240);
+  x.strokeStyle = "#22c55e"; x.lineWidth = 3; x.beginPath(); x.moveTo(120, 95); x.lineTo(120, 145); x.moveTo(95, 120); x.lineTo(145, 120); x.stroke();
+  const st = $("stage").getBoundingClientRect(), sx = R.ox + p[0] * R.scale;
+  L.style.display = "block"; L.style.left = (sx < st.width / 2 ? st.width - 130 : 10) + "px";
+}
+(() => {
+  const stg = $("stage");
+  const pt = (e) => { const r = stg.getBoundingClientRect(); return [(e.clientX - r.left - R.ox) / R.scale, (e.clientY - r.top - R.oy) / R.scale]; };
+  stg.addEventListener("pointerdown", (e) => {
+    if (!R.quad) return;
+    const p = pt(e); let bi = -1, bd = 1e9;
+    R.quad.forEach((q, i) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]) * R.scale; if (dd < bd) { bd = dd; bi = i; } });
+    if (bd < 60) { R.drag = bi; stg.setPointerCapture(e.pointerId); R.off = [R.quad[bi][0] - p[0], R.quad[bi][1] - p[1]]; loupe(R.quad[bi]); }
+  });
+  stg.addEventListener("pointermove", (e) => {
+    if (R.drag < 0) return;
+    const p = pt(e);
+    R.quad[R.drag] = [Math.min(R.cv.width, Math.max(0, p[0] + R.off[0])), Math.min(R.cv.height, Math.max(0, p[1] + R.off[1]))];
+    drawQuad(); loupe(R.quad[R.drag]);
+  });
+  const up = () => { R.drag = -1; $("loupe").style.display = "none"; };
+  stg.addEventListener("pointerup", up); stg.addEventListener("pointercancel", up);
+})();
+
+async function accept() {
+  const k = curDoc(), d = DOCS[k];
+  $("busy").style.display = "grid"; await nextFrame(); await sleep(16);
+  try {
+    const out = d.kind === "photo" ? scaled(R.cv, 2000) : warp(R.cv, R.quad, d.kind);
+    const blob = await toBlob(out);
+    if (S.shots[k]) URL.revokeObjectURL(S.shots[k].url);
+    S.shots[k] = { blob, url: URL.createObjectURL(blob) };
+  } finally { $("busy").style.display = "none"; }
+  R.cv = null;
+  if (S.returnToSum) { S.returnToSum = false; camOff(); return openSum(); }
+  S.idx++;
+  if (S.idx >= S.flow.steps.length) { camOff(); openSum(); }
+  else { toast("✓ " + d.label, 900); openStep(); }
+}
+
+// ======================= الاستوديو =======================
+function pickFile() { const f = $("file"); f.value = ""; f.click(); }
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0]; if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  try { await img.decode(); } catch (e) { toast("ما انفتحت الصورة"); return; }
+  const c = document.createElement("canvas");
+  const s = Math.min(1, 4000 / Math.max(img.naturalWidth, img.naturalHeight));
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+  $("choose").classList.remove("on");
+  review(c, null);
+});
+
+// ======================= الملخص والإرسال =======================
+function message() { return S.flow.msg(S.vals); }
+function openSum() {
+  show("sum"); $("toast").classList.remove("on");
+  $("sumTitle").textContent = S.flow.title;
+  $("thumbs").innerHTML = S.flow.steps.map((k, i) =>
+    `<button class="th" data-i="${i}"><img src="${S.shots[k].url}"><em>${i + 1}</em><span>${DOCS[k].label}</span></button>`).join("");
+  $("fields").innerHTML = S.flow.fields.map((f) =>
+    `<div class="fld"><label>${f.label}${f.optional ? " (إذا موجود)" : ""}</label><input id="f_${f.id}" class="${f.ltr ? "ltr" : ""}" placeholder="${f.ph}"
+       ${f.ltr ? 'autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text"' : 'autocorrect="off" spellcheck="false"'} value="${(S.vals[f.id] || "").replace(/"/g, "&quot;")}"><div class="warn" id="w_${f.id}"></div></div>`).join("");
+  S.flow.fields.forEach((f) => $("f_" + f.id).addEventListener("input", onField));
+  if (!S.msgEdited) $("msg").value = message();
+  validate();
+  const first = S.flow.fields.find((f) => !S.vals[f.id]);
+  if (first) setTimeout(() => $("f_" + first.id).focus(), 350);
+}
+function onField(e) {
+  const id = e.target.id.slice(2);
+  let v = e.target.value;
+  if (id === "plate") { v = v.toUpperCase().replace(/\s+/g, ""); if (v !== e.target.value) e.target.value = v; }
+  S.vals[id] = v.trim().replace(/\s+/g, " ");
+  if (!S.msgEdited) $("msg").value = message();
+  validate();
+}
+$("msg").addEventListener("input", () => { S.msgEdited = true; });
+function validate() {
+  let ok = true;
+  for (const f of S.flow.fields) {
+    const v = S.vals[f.id] || "", w = $("w_" + f.id); let m = "";
+    if (!v && !f.optional) { ok = false; }
+    else if (f.id === "name" && v.split(" ").length < 4) m = "الاسم الرباعي: 4 أسماء";
+    else if (f.id === "mother" && v.split(" ").length < 3) m = "اسم الأم الثلاثي: 3 أسماء";
+    w.textContent = m;
+  }
+  $("send").disabled = !ok;
+  return ok;
+}
+$("thumbs").addEventListener("click", (e) => {
+  const b = e.target.closest(".th"); if (!b) return;
+  S.idx = +b.dataset.i; S.returnToSum = true; openStep();
+});
+$("send").addEventListener("click", async () => {
+  if (!validate()) return;
+  const text = $("msg").value.trim();
+  const files = S.flow.steps.map((k, i) => new File([S.shots[k].blob], `${i + 1}-${k}.jpg`, { type: "image/jpeg" }));
+  try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  const data = { files, text };
+  if (!navigator.canShare || !navigator.canShare({ files })) {
+    toast("هذا المتصفح ما يدعم المشاركة. افتحه من Safari على الآيفون.", 4000); return;
+  }
+  try {
+    await navigator.share(data);
+    addLog(text); show("done");
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    try { await navigator.share({ files }); addLog(text); show("done"); } catch (e2) { if (!e2 || e2.name !== "AbortError") toast("ما صارت المشاركة: " + (e2 && e2.message || e2), 4000); }
+  }
+});
+
+// ======================= السجل (الكتابة ووقت الإرسال بس) =======================
+const LOGKEY = "zarsend.log";
+const getLog = () => { try { return JSON.parse(localStorage.getItem(LOGKEY) || "[]"); } catch (e) { return []; } };
+function addLog(text) {
+  const L = getLog(); L.unshift({ t: Date.now(), text });
+  localStorage.setItem(LOGKEY, JSON.stringify(L.slice(0, 5000)));
+  logCount();
+}
+function logCount() { const n = getLog().length; $("logCount").textContent = n ? n + " رسالة" : ""; }
+const fmtDay = (d) => d.toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", year: "numeric", month: "numeric", day: "numeric" });
+const fmtTime = (d) => d.toLocaleTimeString("ar-IQ-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function openLog() {
+  const L = getLog();
+  let html = "", day = "";
+  L.forEach((e, i) => {
+    const d = new Date(e.t), dd = fmtDay(d);
+    if (dd !== day) { day = dd; html += `<div class="lgday">${dd}</div>`; }
+    html += `<button class="lg" data-i="${i}"><time>${fmtTime(d)}</time><div>${esc(e.text)}</div></button>`;
+  });
+  $("logList").innerHTML = L.length ? html + '<button class="clr" id="logClear">مسح السجل كله</button>'
+                                    : '<div class="empty">بعد ما اكو رسائل</div>';
+  show("log");
+}
+$("logOpen").addEventListener("click", openLog);
+$("logClose").addEventListener("click", () => show("home"));
+$("logList").addEventListener("click", (e) => {
+  if (e.target.id === "logClear") {
+    if (confirm("تمسح السجل كله؟")) { localStorage.removeItem(LOGKEY); logCount(); openLog(); }
+    return;
+  }
+  const b = e.target.closest(".lg"); if (!b) return;
+  const t = getLog()[+b.dataset.i].text;
+  navigator.clipboard.writeText(t).then(() => toast("✓ انسخت"), () => toast("ما انسخت"));
+});
+logCount();
+
+// ======================= الأزرار =======================
+document.querySelectorAll("[data-flow]").forEach((b) => b.addEventListener("click", () => startFlow(b.dataset.flow)));
+$("shutter").addEventListener("click", shoot);
+$("camGal").addEventListener("click", pickFile);
+$("chGal").addEventListener("click", pickFile);
+$("chCam").addEventListener("click", async () => { $("choose").classList.remove("on"); await camOn(); });
+const backFromCam = () => {
+  if (S.returnToSum) { S.returnToSum = false; camOff(); return openSum(); }
+  if (S.idx > 0) { S.idx--; openStep(); } else { camOff(); show("home"); }
+};
+$("camBack").addEventListener("click", backFromCam);
+$("chBack").addEventListener("click", backFromCam);
+$("camClose").addEventListener("click", () => { if (confirm("تطلع وتلغي الصور؟")) { camOff(); show("home"); } });
+$("rvRetake").addEventListener("click", () => { R.cv = null; openStep(); });
+$("rvOk").addEventListener("click", accept);
+$("sumClose").addEventListener("click", () => { if (confirm("تلغي هذا الطلب؟")) show("home"); });
+$("doneHome").addEventListener("click", () => show("home"));
+addEventListener("resize", () => { if ($("cam").classList.contains("on") && S.flow) layoutFrame(DOCS[curDoc()].kind); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) camOff(); else if ($("cam").classList.contains("on") && !$("choose").classList.contains("on")) camOn(); });
+
+// تنصيب على الشاشة الرئيسية
+const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) $("install").style.display = "block";
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
