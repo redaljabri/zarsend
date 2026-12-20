@@ -570,7 +570,7 @@ function openSum() {
   $("thumbs").innerHTML = S.flow.steps.map((k, i) =>
     `<button class="th" data-i="${i}"><img src="${S.shots[k].url}"><em>${i + 1}</em><span>${DOCS[k].label}</span></button>`).join("");
   $("fields").innerHTML = S.flow.fields.map((f) =>
-    `<div class="fld"><label>${f.label}${f.optional ? " (إن وُجِد)" : ""}</label><input id="f_${f.id}" class="${f.ltr ? "ltr" : ""}"
+    `<div class="fld"><label>${f.label}</label><input id="f_${f.id}" class="${f.ltr ? "ltr" : ""}"
        ${f.ltr ? 'autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text"' : 'autocorrect="off" spellcheck="false"'} value="${(S.vals[f.id] || "").replace(/"/g, "&quot;")}"><div class="warn" id="w_${f.id}"></div></div>`).join("");
   S.flow.fields.forEach((f) => $("f_" + f.id).addEventListener("input", onField));
   if (!S.msgEdited) $("msg").value = message();
