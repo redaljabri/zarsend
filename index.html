@@ -640,7 +640,7 @@ $("shareAlt").addEventListener("click", shareSend);
 // ======================= الإرسال المباشر من حساب تليغرام =======================
 const TG_API_ID = 0;          // يُعبّأ من my.telegram.org
 const TG_API_HASH = "";
-const TG_RELAY = "";       // عنوان الوسيط على Cloudflare، مثل zarsend.xxx.workers.dev
+const TG_RELAY = "zarsend.aliredafui.workers.dev";       // عنوان الوسيط على Cloudflare، مثل zarsend.xxx.workers.dev
 // تحويل اتصال تليغرام إلى الوسيط (لأن تليغرام محجوب)
 if (TG_RELAY && window.WebSocket) {
   const WS = window.WebSocket;
