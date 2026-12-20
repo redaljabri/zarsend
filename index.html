@@ -130,6 +130,16 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 .send:disabled{opacity:.45}
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 110px);transform:translateX(-50%) translateY(20px);background:#111827ee;border:1px solid #334155;padding:12px 18px;border-radius:14px;font-size:14.5px;opacity:0;transition:all .25s;pointer-events:none;z-index:9;max-width:88vw;text-align:center;line-height:1.6}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#tg{padding:calc(var(--st) + 10px) 16px calc(var(--sb) + 20px);overflow-y:auto}
+#tg p{color:var(--mut);line-height:1.8;font-size:14.5px;margin:6px 4px 0}
+#tg .fld select{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:15px 14px;color:var(--txt);font-size:16px;-webkit-appearance:none;appearance:none}
+#tg .send{margin-top:20px}
+.tgme{background:#14532d55;border:1px solid #166534;border-radius:14px;padding:14px;font-weight:700;margin-bottom:4px}
+.alt{display:block;margin:10px auto 0;color:var(--mut);font-size:14px;padding:8px;text-decoration:underline}
+.sending{position:fixed;inset:0;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#0b1120f2;z-index:8;font-weight:800;font-size:18px}
+.sending.on{display:flex}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid #1e293b;border-top-color:var(--blue);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 #done{align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center}
 #done .ck{width:96px;height:96px;border-radius:50%;background:#14532d;display:grid;place-items:center;font-size:50px}
 #done p{color:var(--mut);line-height:1.8}
@@ -153,7 +163,8 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
     <button class="tile" data-flow="updName"><div class="ic p"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><circle cx="9" cy="7" r="3.4"/><path d="M2.8 19c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/></g><g transform="translate(15.6 15.2)"><circle r="5.6" class="bd"/><path d="M-2.5 2.6l.5-2 3.2-3.2 1.5 1.5L-.5 2.1Z"/></g></svg></div><div><b>تحديث اسم</b><ul class="req" data-req="updName"></ul></div></button>
     <button class="tile" data-flow="addName"><div class="ic o"><svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><circle cx="9" cy="7" r="3.4"/><path d="M2.8 19c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/></g><g transform="translate(15.2 15.2)"><circle r="5.6" class="bd"/><path d="M0-2.7v5.4M-2.7 0h5.4"/></g></svg></div><div><b>إضافة اسم</b><ul class="req" data-req="addName"></ul></div></button>
   </div>
-  <button class="logbtn" id="logOpen"><span>🕘 السجل</span><small id="logCount"></small></button>
+  <button class="logbtn" id="tgOpen"><span>✈︎ حساب تليغرام</span><small id="tgState"></small></button>
+  <button class="logbtn" id="logOpen" style="margin-top:12px"><span>🕘 السجل</span><small id="logCount"></small></button>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
@@ -199,7 +210,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   <div class="thumbs" id="thumbs"></div>
   <div id="fields"></div>
   <div class="fld"><label>الرسالة</label><textarea id="msg"></textarea></div>
-  <div class="sendbar"><button class="send" id="send">✈︎ إرسال إلى تليغرام</button></div>
+  <div class="sendbar"><button class="send" id="send">✈︎ إرسال إلى تليغرام</button><button class="alt" id="shareAlt">أو المشاركة عبر قائمة الآيفون</button></div>
 </section>
 
 <!-- تم -->
@@ -209,6 +220,13 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   <p id="doneTxt">إذا لم يظهر النص مع الصور في تليغرام فالصقه، فقد نُسِخ تلقائيًّا.</p>
   <button class="big pri" id="doneHome">🏠 الرئيسية</button>
 </section>
+
+<!-- حساب تليغرام -->
+<section id="tg" class="screen">
+  <div class="sumhead"><h2>✈︎ حساب تليغرام</h2><button class="x" id="tgClose" style="background:#1e293b">✕</button></div>
+  <div id="tgBody"></div>
+</section>
+<div class="sending" id="sending"><div class="spin"></div><div id="sendingTxt">جارٍ الإرسال…</div></div>
 
 <!-- السجل -->
 <section id="log" class="screen">
@@ -585,23 +603,181 @@ $("thumbs").addEventListener("click", (e) => {
   const b = e.target.closest(".th"); if (!b) return;
   S.idx = +b.dataset.i; S.returnToSum = true; openStep();
 });
-$("send").addEventListener("click", async () => {
-  if (!validate()) return;
+function collect() {
   const text = $("msg").value.trim();
   const files = S.flow.steps.map((k, i) => new File([S.shots[k].blob], `${i + 1}-${k}.jpg`, { type: "image/jpeg" }));
+  return { text, files };
+}
+async function shareSend() {
+  if (!validate()) return;
+  const { text, files } = collect();
   try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
-  const data = { files, text };
   if (!navigator.canShare || !navigator.canShare({ files })) {
     toast("هذا المتصفح لا يدعم المشاركة، افتح التطبيق من Safari على الآيفون.", 4000); return;
   }
-  try {
-    await navigator.share(data);
-    addLog(text); show("done");
-  } catch (e) {
+  const ok = () => { addLog(text); $("doneTxt").textContent = "إذا لم يظهر النص مع الصور في تليغرام فالصقه، فقد نُسِخ تلقائيًّا."; show("done"); };
+  try { await navigator.share({ files, text }); ok(); }
+  catch (e) {
     if (e && e.name === "AbortError") return;
-    try { await navigator.share({ files }); addLog(text); show("done"); } catch (e2) { if (!e2 || e2.name !== "AbortError") toast("تعذّرت المشاركة: " + (e2 && e2.message || e2), 4000); }
+    try { await navigator.share({ files }); ok(); } catch (e2) { if (!e2 || e2.name !== "AbortError") toast("تعذّرت المشاركة: " + (e2 && e2.message || e2), 4000); }
   }
+}
+$("send").addEventListener("click", async () => {
+  if (!validate()) return;
+  const g = tgGroupFor(S.key);
+  if (!g) return shareSend();
+  const { text, files } = collect();
+  $("sendingTxt").textContent = "جارٍ الإرسال إلى «" + g.title + "»…"; $("sending").classList.add("on");
+  try {
+    await tgSend(files, text, g);
+    addLog(text); $("doneTxt").textContent = "وصلت الصور مع الرسالة إلى «" + g.title + "»."; show("done");
+  } catch (e) {
+    toast("تعذّر الإرسال: " + tgErrText(e) + "\nيمكنك المحاولة مجدّدًا أو المشاركة عبر قائمة الآيفون.", 6000);
+  } finally { $("sending").classList.remove("on"); }
 });
+$("shareAlt").addEventListener("click", shareSend);
+
+// ======================= الإرسال المباشر من حساب تليغرام =======================
+const TG_API_ID = 0;          // يُعبّأ من my.telegram.org
+const TG_API_HASH = "";
+const TGKEY = "zarsend.tg";
+const tgCfg = () => { try { return JSON.parse(localStorage.getItem(TGKEY) || "{}"); } catch (e) { return {}; } };
+const tgPut = (c) => { localStorage.setItem(TGKEY, JSON.stringify(c)); tgState(); };
+const tgCat = (k) => /Tank/.test(k) ? "tank" : "name";
+function tgGroupFor(k) { const c = tgCfg(); return c.session && c.groups && c.groups[tgCat(k)] || null; }
+function tgState() {
+  const c = tgCfg();
+  $("tgState").textContent = !c.session ? "غير مرتبط" : (c.groups && c.groups.tank && c.groups.name ? "مرتبط ✓" : "اختر المجموعات");
+}
+let tgLib = null, tgCli = null;
+function loadTG() {
+  if (window.TG) return Promise.resolve(window.TG);
+  return tgLib || (tgLib = new Promise((ok, no) => {
+    const sc = document.createElement("script"); sc.src = "tg.js";
+    sc.onload = () => ok(window.TG); sc.onerror = () => { tgLib = null; no(new Error("تعذّر تحميل مكتبة تليغرام، تحقّق من الإنترنت.")); };
+    document.head.appendChild(sc);
+  }));
+}
+async function tgClient(fresh) {
+  const T = await loadTG();
+  if (fresh && tgCli) { try { await tgCli.disconnect(); } catch (e) {} tgCli = null; }
+  if (!tgCli) {
+    tgCli = new T.TelegramClient(new T.StringSession(fresh ? "" : (tgCfg().session || "")), TG_API_ID, TG_API_HASH,
+      { connectionRetries: 5, useWSS: true, deviceModel: "ZAR Send", systemVersion: "iPhone", appVersion: "1.0", langCode: "ar" });
+    try { tgCli.setLogLevel("none"); } catch (e) {}
+  }
+  if (!tgCli.connected) await tgCli.connect();
+  return tgCli;
+}
+const TGERR = {
+  PHONE_NUMBER_INVALID: "رقم الهاتف غير صحيح.", PHONE_CODE_INVALID: "الرمز غير صحيح.", PHONE_CODE_EXPIRED: "انتهت صلاحية الرمز، أعِد المحاولة.",
+  PASSWORD_HASH_INVALID: "كلمة المرور غير صحيحة.", PHONE_NUMBER_BANNED: "هذا الرقم محظور في تليغرام.",
+  AUTH_KEY_UNREGISTERED: "انتهى تسجيل الدخول، اربط حسابك من جديد.", SESSION_REVOKED: "انتهى تسجيل الدخول، اربط حسابك من جديد.",
+  CHAT_WRITE_FORBIDDEN: "لا تملك صلاحية الإرسال في هذه المجموعة.", CHANNEL_PRIVATE: "لم تعد عضوًا في هذه المجموعة.",
+};
+function tgErrText(e) {
+  const m = (e && (e.errorMessage || e.message)) || String(e);
+  if (/^FLOOD_WAIT/.test(m) || (e && e.seconds)) return "طلبات كثيرة، انتظر " + (e.seconds || "") + " ثانية ثم أعِد المحاولة.";
+  return TGERR[m] || m;
+}
+function tgPeer(g) {
+  const { Api, bigInt } = window.TG;
+  if (g.t === "c") return new Api.InputPeerChannel({ channelId: bigInt(g.id), accessHash: bigInt(g.h) });
+  if (g.t === "g") return new Api.InputPeerChat({ chatId: bigInt(g.id) });
+  return new Api.InputPeerUser({ userId: bigInt(g.id), accessHash: bigInt(g.h) });
+}
+async function tgSend(files, text, g) {
+  const c = await tgClient(); const T = window.TG;
+  const cf = await Promise.all(files.map(async (f) => new T.CustomFile(f.name, f.size, "", T.Buffer.from(await f.arrayBuffer()))));
+  try { await c.sendFile(tgPeer(g), { file: cf, caption: text, workers: 3 }); }
+  catch (e) {
+    const m = e && e.errorMessage;
+    if (m === "AUTH_KEY_UNREGISTERED" || m === "SESSION_REVOKED" || m === "USER_DEACTIVATED") { const k = tgCfg(); delete k.session; tgPut(k); tgCli = null; }
+    throw e;
+  }
+}
+
+// واجهة الربط
+let tgWait = null;
+const tgAsk = (view, extra) => new Promise((r) => { tgWait = r; tgView(view, extra); });
+function tgView(view, extra) {
+  const B = $("tgBody"), err = '<div class="warn" id="tgErr"></div>';
+  if (view === "busy") B.innerHTML = `<div class="empty" style="margin-top:20vh"><div class="spin" style="margin:0 auto 16px"></div>${extra || "لحظةً من فضلك…"}</div>`;
+  if (view === "phone") B.innerHTML = `<p>اربط حسابك في تليغرام مرّةً واحدة، وبعدها تُرسَل الصور والرسالة معًا مباشرةً إلى المجموعة بضغطة واحدة.</p>
+    <div class="fld"><label>رقم الهاتف مع رمز الدولة</label><input id="tgIn" class="ltr" type="tel" inputmode="tel" value="+964"></div>${err}
+    <button class="send" id="tgGo">إرسال الرمز</button>`;
+  if (view === "code") B.innerHTML = `<p>أرسل تليغرام رمزًا إلى حسابك، أدخِله هنا.</p>
+    <div class="fld"><label>الرمز</label><input id="tgIn" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>${err}
+    <button class="send" id="tgGo">دخول</button>`;
+  if (view === "pass") B.innerHTML = `<p>حسابك محميّ بالتحقّق بخطوتين، أدخِل كلمة المرور.${extra ? " (التلميح: " + esc(extra) + ")" : ""}</p>
+    <div class="fld"><label>كلمة المرور</label><input id="tgIn" type="password" style="direction:ltr"></div>${err}
+    <button class="send" id="tgGo">دخول</button>`;
+  if (view === "phone" || view === "code" || view === "pass") {
+    const go = () => { const v = $("tgIn").value.trim(); if (!v) return; const r = tgWait; tgWait = null; tgView("busy"); r && r(v); };
+    $("tgGo").onclick = go; $("tgIn").onkeydown = (e) => { if (e.key === "Enter") go(); };
+    setTimeout(() => { const i = $("tgIn"); if (i) i.focus(); }, 300);
+    if (extra && extra.err) $("tgErr").textContent = extra.err;
+  }
+}
+let tgLastErr = "";
+async function tgLogin() {
+  if (!TG_API_ID || !TG_API_HASH) { tgView("busy", "لم تُضبَط مفاتيح تليغرام في التطبيق بعد."); return; }
+  tgView("busy", "جارٍ الاتصال…");
+  let firstPhone = true;
+  try {
+    const c = await tgClient(true);
+    await c.start({
+      phoneNumber: async () => { const v = await tgAsk("phone", firstPhone ? null : { err: tgLastErr }); firstPhone = false; return v.replace(/[^\d+]/g, ""); },
+      phoneCode: async () => tgAsk("code", tgLastErr ? { err: tgLastErr } : null),
+      password: async (hint) => tgAsk("pass", hint),
+      onError: async (e) => { tgLastErr = tgErrText(e); return /AUTH_USER_CANCEL|BANNED/.test(e && (e.errorMessage || e.message) || ""); },
+    });
+    tgLastErr = "";
+    const me = await c.getMe();
+    tgPut({ session: c.session.save(), me: [me.firstName, me.lastName].filter(Boolean).join(" ") || me.phone, groups: {} });
+    tgGroups();
+  } catch (e) { tgView("busy", "تعذّر الربط: " + esc(tgErrText(e))); setTimeout(tgOpen, 2500); }
+}
+async function tgGroups() {
+  tgView("busy", "جارٍ جلب المجموعات…");
+  let list = [];
+  try {
+    const c = await tgClient();
+    const ds = await c.getDialogs({ limit: 300 });
+    for (const d of ds) {
+      const e = d.entity; if (!e) continue;
+      if (e.className === "Channel") list.push({ t: "c", id: e.id.toString(), h: e.accessHash.toString(), title: e.title });
+      else if (e.className === "Chat" && !e.deactivated) list.push({ t: "g", id: e.id.toString(), title: e.title });
+    }
+  } catch (e) { tgView("busy", "تعذّر جلب المجموعات: " + esc(tgErrText(e))); return; }
+  const c = tgCfg(), gs = c.groups || {};
+  const opts = (sel) => '<option value="">— اختر —</option>' + list.map((g, i) => `<option value="${i}" ${sel && sel.id === g.id ? "selected" : ""}>${esc(g.title)}</option>`).join("");
+  $("tgBody").innerHTML = `<div class="tgme">✓ مرتبط بحساب: ${esc(c.me || "")}</div>
+    <div class="fld"><label>مجموعة الحوضيات (الإضافة والتحديث)</label><select id="tgTank">${opts(gs.tank)}</select></div>
+    <div class="fld"><label>مجموعة الأسماء (الإضافة والتحديث)</label><select id="tgName">${opts(gs.name)}</select></div>
+    <div class="warn" id="tgErr"></div>
+    <button class="send" id="tgSave">حفظ</button>
+    <button class="clr" id="tgOut">إلغاء ربط الحساب</button>`;
+  $("tgSave").onclick = () => {
+    const a = $("tgTank").value, b = $("tgName").value;
+    if (a === "" || b === "") { $("tgErr").textContent = "اختر المجموعتين."; return; }
+    const k = tgCfg(); k.groups = { tank: list[+a], name: list[+b] }; tgPut(k); toast("✓ تمّ الحفظ"); show("home");
+  };
+  $("tgOut").onclick = async () => {
+    if (!confirm("هل تريد إلغاء ربط حساب تليغرام من هذا الجهاز؟")) return;
+    try { const cl = await tgClient(); await cl.invoke(new window.TG.Api.auth.LogOut()); } catch (e) {}
+    try { tgCli && await tgCli.disconnect(); } catch (e) {}
+    tgCli = null; localStorage.removeItem(TGKEY); tgState(); tgOpen();
+  };
+}
+function tgOpen() {
+  show("tg");
+  if (tgWait) { tgWait = null; }
+  if (tgCfg().session) tgGroups(); else tgLogin();
+}
+$("tgOpen").addEventListener("click", tgOpen);
+$("tgClose").addEventListener("click", () => { tgWait = null; show("home"); });
+tgState();
 
 // ======================= السجل (الكتابة ووقت الإرسال بس) =======================
 const LOGKEY = "zarsend.log";
