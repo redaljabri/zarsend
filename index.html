@@ -253,7 +253,7 @@ const DOCS = {
 };
 const nameFields = [
   { id: "name", label: "الاسم الرباعي" },
-  { id: "surname", label: "اللقب", optional: true },
+  { id: "surname", label: "اللقب" },
   { id: "mother", label: "اسم الأم الثلاثي" },
 ];
 const plateField = [{ id: "plate", label: "رقم الحوضية", ltr: true }];
@@ -581,7 +581,7 @@ function openSum() {
 function onField(e) {
   const id = e.target.id.slice(2);
   let v = e.target.value;
-  if (id === "plate") { v = v.toUpperCase().replace(/\s+/g, ""); if (v !== e.target.value) e.target.value = v; }
+  if (id === "plate") { v = v.toUpperCase(); if (v !== e.target.value) { const p = e.target.selectionStart; e.target.value = v; e.target.setSelectionRange(p, p); } }
   S.vals[id] = v.trim().replace(/\s+/g, " ");
   if (!S.msgEdited) $("msg").value = message();
   validate();
