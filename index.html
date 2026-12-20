@@ -134,20 +134,20 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 <section id="home" class="screen on">
   <div class="brand">
     <img src="icons/icon-180.png" alt="">
-    <div><h1>ZAR Send</h1><p>صوّر وأرسل للكروب بثواني</p></div>
+    <div><h1>ZAR Send</h1><p>صوِّرْ وأرسِلْ إلى المجموعة في ثوانٍ</p></div>
   </div>
   <div class="sec">الحوضيات</div>
   <div class="grid">
-    <button class="tile" data-flow="updTank"><div class="ic g">🔄</div><div><b>تحديث حوضية</b><small>5 صور + الرقم</small></div></button>
-    <button class="tile" data-flow="addTank"><div class="ic b">➕</div><div><b>إضافة حوضية</b><small>7 صور + الرقم</small></div></button>
+    <button class="tile" data-flow="updTank"><div class="ic g">🔄</div><div><b>تحديث حوضية</b><small>خمس صور ورقم الحوضية</small></div></button>
+    <button class="tile" data-flow="addTank"><div class="ic b">➕</div><div><b>إضافة حوضية</b><small>سبع صور ورقم الحوضية</small></div></button>
   </div>
   <div class="sec">الأسماء</div>
   <div class="grid">
-    <button class="tile" data-flow="updName"><div class="ic p">✏️</div><div><b>تحديث اسم</b><small>4 صور + الاسم</small></div></button>
-    <button class="tile" data-flow="addName"><div class="ic o">👤</div><div><b>إضافة اسم</b><small>4 صور + الاسم</small></div></button>
+    <button class="tile" data-flow="updName"><div class="ic p">✏️</div><div><b>تحديث اسم</b><small>أربع صور والاسم</small></div></button>
+    <button class="tile" data-flow="addName"><div class="ic o">👤</div><div><b>إضافة اسم</b><small>أربع صور والاسم</small></div></button>
   </div>
   <button class="logbtn" id="logOpen"><span>🕘 السجل</span><small id="logCount"></small></button>
-  <div class="install" id="install">📲 <b>حتى يصير تطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> بالأسفل ← <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+  <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
 <!-- الكاميرا -->
@@ -160,16 +160,16 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
     <div class="hint" id="camHint"></div>
   </div>
   <div class="cambot">
-    <div class="side"><button class="x" id="camGal">🖼️</button>الاستوديو</div>
+    <div class="side"><button class="x" id="camGal">🖼️</button>المعرض</div>
     <button class="shutter" id="shutter"><span></span></button>
     <div class="side"><button class="x" id="camBack">↩︎</button>رجوع</div>
   </div>
   <div class="flash" id="flash"></div>
-  <div class="camerr" id="camErr">ما كدرت أفتح الكاميرا.<br>اسمح للكاميرا من الإعدادات، أو اختار الصورة من الاستوديو 🖼️</div>
+  <div class="camerr" id="camErr">تعذّر فتح الكاميرا.<br>اسمح بالوصول إلى الكاميرا من الإعدادات، أو اختر الصورة من معرض الصور 🖼️</div>
   <div class="choose" id="choose">
     <div class="label" id="chLabel"></div>
-    <button class="big pri" id="chCam">📷 صوّر بالكاميرا</button>
-    <button class="big sec2" id="chGal">🖼️ اختار من الاستوديو</button>
+    <button class="big pri" id="chCam">📷 التقاط بالكاميرا</button>
+    <button class="big sec2" id="chGal">🖼️ اختيار من معرض الصور</button>
     <button class="big sec2" id="chBack" style="max-width:200px;padding:13px;font-size:15px">↩︎ رجوع</button>
   </div>
 </section>
@@ -182,8 +182,8 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
     <svg id="rvsvg"></svg>
     <canvas class="loupe" id="loupe" width="240" height="240"></canvas>
   </div>
-  <div class="rvbot"><button class="retake" id="rvRetake">↺ إعادة</button><button class="ok" id="rvOk">قبول ✓</button></div>
-  <div class="busy" id="busy">⏳ لحظة…</div>
+  <div class="rvbot"><button class="retake" id="rvRetake">↺ إعادة التصوير</button><button class="ok" id="rvOk">قبول ✓</button></div>
+  <div class="busy" id="busy">⏳ لحظةً من فضلك…</div>
 </section>
 
 <!-- الملخص -->
@@ -198,8 +198,8 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 <!-- تم -->
 <section id="done" class="screen">
   <div class="ck">✓</div>
-  <h2>انرسلت</h2>
-  <p id="doneTxt">إذا الكتابة ما طلعت ويا الصور بتليغرام، الصقها (منسوخة جاهزة).</p>
+  <h2>تمّ الإرسال</h2>
+  <p id="doneTxt">إذا لم يظهر النص مع الصور في تليغرام فالصقه، فقد نُسِخ تلقائيًّا.</p>
   <button class="big pri" id="doneHome">🏠 الرئيسية</button>
 </section>
 
@@ -216,30 +216,30 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 "use strict";
 // ======================= الإعدادات =======================
 const DOCS = {
-  screen: { label: "صورة شاشة الكمبيوتر", hint: "خلي الصفحة داخل الإطار", kind: "screen" },
-  voucher:{ label: "صورة ورقة المستند",   hint: "خلي الورقة كلها داخل الإطار", kind: "paper" },
-  tonnage:{ label: "صورة الطوناج",         hint: "خلي الورقة كلها داخل الإطار", kind: "paper" },
-  regF:   { label: "السنوية - الوجه الأمامي", hint: "خلي السنوية داخل الإطار", kind: "card" },
-  regB:   { label: "السنوية - الوجه الخلفي",  hint: "خلي السنوية داخل الإطار", kind: "card" },
-  idF:    { label: "البطاقة الوطنية - الأمامية", hint: "خلي البطاقة داخل الإطار", kind: "card" },
-  idB:    { label: "البطاقة الوطنية - الخلفية",  hint: "خلي البطاقة داخل الإطار", kind: "card" },
+  screen: { label: "صورة شاشة الحاسوب", hint: "اجعل الصفحة داخل الإطار", kind: "screen" },
+  voucher:{ label: "صورة ورقة المستند",   hint: "اجعل الورقة كاملةً داخل الإطار", kind: "paper" },
+  tonnage:{ label: "صورة الطوناج",         hint: "اجعل الورقة كاملةً داخل الإطار", kind: "paper" },
+  regF:   { label: "السنوية - الوجه الأمامي", hint: "اجعل السنوية داخل الإطار", kind: "card" },
+  regB:   { label: "السنوية - الوجه الخلفي",  hint: "اجعل السنوية داخل الإطار", kind: "card" },
+  idF:    { label: "البطاقة الوطنية - الوجه الأمامي", hint: "اجعل البطاقة داخل الإطار", kind: "card" },
+  idB:    { label: "البطاقة الوطنية - الوجه الخلفي",  hint: "اجعل البطاقة داخل الإطار", kind: "card" },
   carF:   { label: "صورة السيارة - من الأمام", hint: "", kind: "photo" },
-  carS:   { label: "صورة السيارة - من الجنب",  hint: "", kind: "photo" },
+  carS:   { label: "صورة السيارة - من الجانب",  hint: "", kind: "photo" },
 };
 const nameFields = [
-  { id: "name", label: "الاسم الرباعي", ph: "محمد علي محمد حسن" },
-  { id: "surname", label: "اللقب", ph: "الجابري", optional: true },
-  { id: "mother", label: "اسم الأم الثلاثي", ph: "حمدية حسن محمد" },
+  { id: "name", label: "الاسم الرباعي" },
+  { id: "surname", label: "اللقب", optional: true },
+  { id: "mother", label: "اسم الأم الثلاثي" },
 ];
-const plateField = [{ id: "plate", label: "رقم الحوضية", ph: "11X1111", ltr: true }];
-const nameMsg = (t, v) => `${t} : ${[v.name, v.surname].filter(Boolean).join(" ")}\nاسم الام : ${v.mother || ""}`;
+const plateField = [{ id: "plate", label: "رقم الحوضية", ltr: true }];
+const nameMsg = (t, v) => `${t} : ${[v.name, v.surname].filter(Boolean).join(" ")}\nاسم الأم : ${v.mother || ""}`;
 const FLOWS = {
   updTank: { title: "تحديث حوضية", steps: ["screen", "voucher", "tonnage", "regF", "regB"], fields: plateField,
              msg: (v) => `تحديث الحوضية المرقمة : ${v.plate || ""}` },
   addTank: { title: "إضافة حوضية", steps: ["screen", "voucher", "tonnage", "regF", "regB", "carF", "carS"], fields: plateField,
-             msg: (v) => `اضافة الحوضية المرقمة : ${v.plate || ""}` },
+             msg: (v) => `إضافة الحوضية المرقمة : ${v.plate || ""}` },
   updName: { title: "تحديث اسم", steps: ["screen", "idF", "idB", "voucher"], fields: nameFields, msg: (v) => nameMsg("تحديث اسم", v) },
-  addName: { title: "إضافة اسم", steps: ["screen", "idF", "idB", "voucher"], fields: nameFields, msg: (v) => nameMsg("اضافة اسم", v) },
+  addName: { title: "إضافة اسم", steps: ["screen", "idF", "idB", "voucher"], fields: nameFields, msg: (v) => nameMsg("إضافة اسم", v) },
 };
 const CARD = 85.6 / 54;     // قياس البطاقة/السنوية
 
@@ -312,7 +312,7 @@ function frameInVideo() {
 }
 async function shoot() {
   const v = $("video");
-  if (!v.videoWidth) { toast("الكاميرا بعدها ما اشتغلت"); return; }
+  if (!v.videoWidth) { toast("لم تعمل الكاميرا بعد"); return; }
   const fl = $("flash"); fl.style.transition = "none"; fl.style.opacity = ".85"; await nextFrame(); fl.style.transition = ""; fl.style.opacity = "0";
   const d = DOCS[curDoc()];
   let src = document.createElement("canvas");
@@ -470,7 +470,7 @@ async function review(cv, inner) {
   const fb = inner || (() => { const mx = cv.width * 0.06, my = cv.height * 0.06; return [[mx, my], [cv.width - mx, my], [cv.width - mx, cv.height - my], [mx, cv.height - my]]; })();
   const r = detectQuad(cv, fb, inner ? 0.33 : 0.42);
   R.quad = r.quad.map((p) => [Math.min(cv.width, Math.max(0, p[0])), Math.min(cv.height, Math.max(0, p[1]))]);
-  $("rvHint").textContent = r.auto ? "لكيت حواف الورقة ✓ — إذا تريد عدّلها بسحب الزوايا" : "اسحب الزوايا على حواف الورقة";
+  $("rvHint").textContent = r.auto ? "تمّ تحديد حواف الورقة ✓ — يمكنك تعديلها بسحب الزوايا" : "اسحبِ الزوايا إلى حواف الورقة";
   drawQuad();
 }
 function drawQuad() {
@@ -528,7 +528,7 @@ function pickFile() { const f = $("file"); f.value = ""; f.click(); }
 $("file").addEventListener("change", async () => {
   const f = $("file").files[0]; if (!f) return;
   const img = new Image(); img.src = URL.createObjectURL(f);
-  try { await img.decode(); } catch (e) { toast("ما انفتحت الصورة"); return; }
+  try { await img.decode(); } catch (e) { toast("تعذّر فتح الصورة"); return; }
   const c = document.createElement("canvas");
   const s = Math.min(1, 4000 / Math.max(img.naturalWidth, img.naturalHeight));
   c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
@@ -545,7 +545,7 @@ function openSum() {
   $("thumbs").innerHTML = S.flow.steps.map((k, i) =>
     `<button class="th" data-i="${i}"><img src="${S.shots[k].url}"><em>${i + 1}</em><span>${DOCS[k].label}</span></button>`).join("");
   $("fields").innerHTML = S.flow.fields.map((f) =>
-    `<div class="fld"><label>${f.label}${f.optional ? " (إذا موجود)" : ""}</label><input id="f_${f.id}" class="${f.ltr ? "ltr" : ""}" placeholder="${f.ph}"
+    `<div class="fld"><label>${f.label}${f.optional ? " (إن وُجِد)" : ""}</label><input id="f_${f.id}" class="${f.ltr ? "ltr" : ""}"
        ${f.ltr ? 'autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text"' : 'autocorrect="off" spellcheck="false"'} value="${(S.vals[f.id] || "").replace(/"/g, "&quot;")}"><div class="warn" id="w_${f.id}"></div></div>`).join("");
   S.flow.fields.forEach((f) => $("f_" + f.id).addEventListener("input", onField));
   if (!S.msgEdited) $("msg").value = message();
@@ -567,8 +567,8 @@ function validate() {
   for (const f of S.flow.fields) {
     const v = S.vals[f.id] || "", w = $("w_" + f.id); let m = "";
     if (!v && !f.optional) { ok = false; }
-    else if (f.id === "name" && v.split(" ").length < 4) m = "الاسم الرباعي: 4 أسماء";
-    else if (f.id === "mother" && v.split(" ").length < 3) m = "اسم الأم الثلاثي: 3 أسماء";
+    else if (f.id === "name" && v.split(" ").length < 4) m = "يجب أن يتكوّن الاسم من أربعة أسماء";
+    else if (f.id === "mother" && v.split(" ").length < 3) m = "يجب أن يتكوّن اسم الأم من ثلاثة أسماء";
     w.textContent = m;
   }
   $("send").disabled = !ok;
@@ -585,14 +585,14 @@ $("send").addEventListener("click", async () => {
   try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
   const data = { files, text };
   if (!navigator.canShare || !navigator.canShare({ files })) {
-    toast("هذا المتصفح ما يدعم المشاركة. افتحه من Safari على الآيفون.", 4000); return;
+    toast("هذا المتصفح لا يدعم المشاركة، افتح التطبيق من Safari على الآيفون.", 4000); return;
   }
   try {
     await navigator.share(data);
     addLog(text); show("done");
   } catch (e) {
     if (e && e.name === "AbortError") return;
-    try { await navigator.share({ files }); addLog(text); show("done"); } catch (e2) { if (!e2 || e2.name !== "AbortError") toast("ما صارت المشاركة: " + (e2 && e2.message || e2), 4000); }
+    try { await navigator.share({ files }); addLog(text); show("done"); } catch (e2) { if (!e2 || e2.name !== "AbortError") toast("تعذّرت المشاركة: " + (e2 && e2.message || e2), 4000); }
   }
 });
 
@@ -604,7 +604,7 @@ function addLog(text) {
   localStorage.setItem(LOGKEY, JSON.stringify(L.slice(0, 5000)));
   logCount();
 }
-function logCount() { const n = getLog().length; $("logCount").textContent = n ? n + " رسالة" : ""; }
+function logCount() { const n = getLog().length; $("logCount").textContent = n ? "عدد الرسائل: " + n : ""; }
 const fmtDay = (d) => d.toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", year: "numeric", month: "numeric", day: "numeric" });
 const fmtTime = (d) => d.toLocaleTimeString("ar-IQ-u-nu-latn", { hour: "numeric", minute: "2-digit" });
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -616,20 +616,20 @@ function openLog() {
     if (dd !== day) { day = dd; html += `<div class="lgday">${dd}</div>`; }
     html += `<button class="lg" data-i="${i}"><time>${fmtTime(d)}</time><div>${esc(e.text)}</div></button>`;
   });
-  $("logList").innerHTML = L.length ? html + '<button class="clr" id="logClear">مسح السجل كله</button>'
-                                    : '<div class="empty">بعد ما اكو رسائل</div>';
+  $("logList").innerHTML = L.length ? html + '<button class="clr" id="logClear">مسح السجل بالكامل</button>'
+                                    : '<div class="empty">لا توجد رسائل بعد</div>';
   show("log");
 }
 $("logOpen").addEventListener("click", openLog);
 $("logClose").addEventListener("click", () => show("home"));
 $("logList").addEventListener("click", (e) => {
   if (e.target.id === "logClear") {
-    if (confirm("تمسح السجل كله؟")) { localStorage.removeItem(LOGKEY); logCount(); openLog(); }
+    if (confirm("هل تريد مسح السجل بالكامل؟")) { localStorage.removeItem(LOGKEY); logCount(); openLog(); }
     return;
   }
   const b = e.target.closest(".lg"); if (!b) return;
   const t = getLog()[+b.dataset.i].text;
-  navigator.clipboard.writeText(t).then(() => toast("✓ انسخت"), () => toast("ما انسخت"));
+  navigator.clipboard.writeText(t).then(() => toast("✓ تمّ النسخ"), () => toast("تعذّر النسخ"));
 });
 logCount();
 
@@ -645,10 +645,10 @@ const backFromCam = () => {
 };
 $("camBack").addEventListener("click", backFromCam);
 $("chBack").addEventListener("click", backFromCam);
-$("camClose").addEventListener("click", () => { if (confirm("تطلع وتلغي الصور؟")) { camOff(); show("home"); } });
+$("camClose").addEventListener("click", () => { if (confirm("هل تريد الخروج وإلغاء الصور؟")) { camOff(); show("home"); } });
 $("rvRetake").addEventListener("click", () => { R.cv = null; openStep(); });
 $("rvOk").addEventListener("click", accept);
-$("sumClose").addEventListener("click", () => { if (confirm("تلغي هذا الطلب؟")) show("home"); });
+$("sumClose").addEventListener("click", () => { if (confirm("هل تريد إلغاء هذا الطلب؟")) show("home"); });
 $("doneHome").addEventListener("click", () => show("home"));
 addEventListener("resize", () => { if ($("cam").classList.contains("on") && S.flow) layoutFrame(DOCS[curDoc()].kind); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) camOff(); else if ($("cam").classList.contains("on") && !$("choose").classList.contains("on")) camOn(); });
