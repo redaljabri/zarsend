@@ -724,9 +724,13 @@ function tgView(view, extra) {
   if (view === "phone") B.innerHTML = `<p>اربط حسابك في تليغرام مرّةً واحدة، وبعدها تُرسَل الصور والرسالة معًا مباشرةً إلى المجموعة بضغطة واحدة.</p>
     <div class="fld"><label>رقم الهاتف مع رمز الدولة</label><input id="tgIn" class="ltr" type="tel" inputmode="tel" value="+964"></div>${err}
     <button class="send" id="tgGo">إرسال الرمز</button>`;
-  if (view === "code") B.innerHTML = `<p>أرسل تليغرام رمزًا إلى حسابك، أدخِله هنا.</p>
+  if (view === "code") {
+    B.innerHTML = `<p>${esc((extra && extra.how) || "أرسل تليغرام رمزًا إلى حسابك، أدخِله هنا.")}</p>
     <div class="fld"><label>الرمز</label><input id="tgIn" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>${err}
-    <button class="send" id="tgGo">دخول</button>`;
+    <button class="send" id="tgGo">دخول</button>
+    ${extra && extra.next ? `<button class="alt" id="tgResend">لم يصل الرمز؟ أعِد الإرسال ${esc(extra.next)}</button>` : ""}`;
+    if ($("tgResend")) $("tgResend").onclick = () => { const r = tgWait; tgWait = null; tgView("busy"); r && r("\u0000resend"); };
+  }
   if (view === "pass") B.innerHTML = `<p>حسابك محميّ بالتحقّق بخطوتين، أدخِل كلمة المرور.${extra ? " (التلميح: " + esc(extra) + ")" : ""}</p>
     <div class="fld"><label>كلمة المرور</label><input id="tgIn" type="password" style="direction:ltr"></div>${err}
     <button class="send" id="tgGo">دخول</button>`;
@@ -738,19 +742,58 @@ function tgView(view, extra) {
   }
 }
 let tgLastErr = "";
+function tgHow(t) {
+  const n = t && t.className || "";
+  if (n === "auth.SentCodeTypeApp") return "أُرسل الرمز داخل تطبيق تليغرام: افتح تليغرام على جهاز آخر مسجَّل فيه هذا الرقم، وستجده في محادثة «Telegram» الرسمية.";
+  if (/Sms|SmsWord|SmsPhrase|FirebaseSms/.test(n)) return "أُرسل الرمز برسالة SMS إلى الرقم.";
+  if (n === "auth.SentCodeTypeCall") return "سيصلك اتصال صوتي يُملي عليك الرمز.";
+  if (n === "auth.SentCodeTypeFlashCall" || n === "auth.SentCodeTypeMissedCall") return "سيصلك اتصال فائت، والرمز هو آخر " + (t.length || "") + " أرقام من رقم المتّصل.";
+  if (n === "auth.SentCodeTypeEmailCode") return "أُرسل الرمز إلى بريدك الإلكتروني " + (t.emailPattern || "") + ".";
+  if (n === "auth.SentCodeTypeFragmentSms") return "أُرسل الرمز عبر Fragment: " + (t.url || "");
+  return "أُرسل الرمز (" + n.replace("auth.SentCodeType", "") + ").";
+}
+function tgNextHow(n) {
+  n = n && n.className || "";
+  if (/Sms/.test(n)) return "برسالة SMS";
+  if (/Call/.test(n)) return "باتصال";
+  if (/Email/.test(n)) return "بالبريد الإلكتروني";
+  if (/App/.test(n)) return "داخل تليغرام";
+  return "";
+}
 async function tgLogin() {
   if (!TG_API_ID || !TG_API_HASH) { tgView("busy", "لم تُضبَط مفاتيح تليغرام في التطبيق بعد."); return; }
   tgView("busy", "جارٍ الاتصال…");
-  let firstPhone = true;
   try {
-    const c = await tgClient(true);
-    await c.start({
-      phoneNumber: async () => { const v = await tgAsk("phone", firstPhone ? null : { err: tgLastErr }); firstPhone = false; return v.replace(/[^\d+]/g, ""); },
-      phoneCode: async () => tgAsk("code", tgLastErr ? { err: tgLastErr } : null),
-      password: async (hint) => tgAsk("pass", hint),
-      onError: async (e) => { tgLastErr = tgErrText(e); return /AUTH_USER_CANCEL|BANNED/.test(e && (e.errorMessage || e.message) || ""); },
-    });
-    tgLastErr = "";
+    const c = await tgClient(true); const { Api } = window.TG;
+    let phone, sent, err = null;
+    for (;;) {                                   // الرقم وإرسال الرمز
+      phone = (await tgAsk("phone", err ? { err } : null)).replace(/[^\d+]/g, "");
+      try { sent = await c.invoke(new Api.auth.SendCode({ phoneNumber: phone, apiId: TG_API_ID, apiHash: TG_API_HASH, settings: new Api.CodeSettings({}) })); break; }
+      catch (e) { err = tgErrText(e); }
+    }
+    let user = null; err = null;
+    if (sent.className === "auth.SentCodeSuccess") user = sent.authorization.user;
+    if (sent.type && sent.type.className === "auth.SentCodeTypeSetUpEmailRequired") {
+      tgFail("تليغرام يطلب ربط بريد إلكتروني بهذا الحساب قبل الدخول من تطبيق جديد. أضِف «بريد الدخول» من إعدادات تليغرام (الخصوصية والأمان) ثم أعِد المحاولة."); return;
+    }
+    while (!user) {                              // الرمز
+      const v = await tgAsk("code", { err, how: tgHow(sent.type), next: sent.nextType ? tgNextHow(sent.nextType) : "" });
+      if (v === "\u0000resend") {
+        try { sent = await c.invoke(new Api.auth.ResendCode({ phoneNumber: phone, phoneCodeHash: sent.phoneCodeHash })); err = null; }
+        catch (e) { err = tgErrText(e); }
+        continue;
+      }
+      try {
+        const r = await c.invoke(new Api.auth.SignIn({ phoneNumber: phone, phoneCodeHash: sent.phoneCodeHash, phoneCode: v.replace(/\D/g, "") }));
+        if (r.className === "auth.AuthorizationSignUpRequired") { tgFail("هذا الرقم غير مسجَّل في تليغرام."); return; }
+        user = r.user;
+      } catch (e) {
+        if (e && e.errorMessage === "SESSION_PASSWORD_NEEDED") {
+          user = await c.signInWithPassword({ apiId: TG_API_ID, apiHash: TG_API_HASH },
+            { password: (hint) => tgAsk("pass", hint), onError: async (e2) => { toast(tgErrText(e2), 3000); return false; } });
+        } else err = tgErrText(e);
+      }
+    }
     const me = await c.getMe();
     tgPut({ session: c.session.save(), me: [me.firstName, me.lastName].filter(Boolean).join(" ") || me.phone, groups: {} });
     tgGroups();
