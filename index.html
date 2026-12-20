@@ -241,7 +241,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 "use strict";
 // ======================= الإعدادات =======================
 const DOCS = {
-  screen: { label: "صورة شاشة الحاسوب", hint: "اجعل الصفحة داخل الإطار", kind: "screen" },
+  screen: { label: "صورة الشاشة", hint: "اجعل الصفحة داخل الإطار", kind: "screen" },
   voucher:{ label: "صورة ورقة المستند",   hint: "اجعل الورقة كاملةً داخل الإطار", kind: "paper" },
   tonnage:{ label: "صورة الطوناج",         hint: "اجعل الورقة كاملةً داخل الإطار", kind: "paper" },
   regF:   { label: "السنوية - الوجه الأمامي", hint: "اجعل السنوية داخل الإطار", kind: "card" },
@@ -841,7 +841,7 @@ logCount();
 // قائمة المطلوب بكل زر بالرئيسية (من الخطوات نفسها)
 document.querySelectorAll("[data-req]").forEach((ul) => {
   const f = FLOWS[ul.dataset.req];
-  const SHORT = {"screen": "صورة الحاسوب", "voucher": "صورة المستند", "tonnage": "صورة الطوناج", "regF": "صورة السنوية الأمامية", "regB": "صورة السنوية الخلفية", "idF": "البطاقة الوطنية الأمامية", "idB": "البطاقة الوطنية الخلفية", "carF": "صورة السيارة الأمامية", "carS": "صورة السيارة الجانبية"};
+  const SHORT = {"screen": "صورة الشاشة", "voucher": "صورة المستند", "tonnage": "صورة الطوناج", "regF": "صورة السنوية الأمامية", "regB": "صورة السنوية الخلفية", "idF": "البطاقة الوطنية الأمامية", "idB": "البطاقة الوطنية الخلفية", "carF": "صورة السيارة الأمامية", "carS": "صورة السيارة الجانبية"};
   const items = f.steps.map((k) => SHORT[k]);
   if (f.fields === plateField) items.push("رقم الحوضية");
   else items.push("الاسم الرباعي واللقب", "اسم الأم الثلاثي");
