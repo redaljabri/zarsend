@@ -640,6 +640,19 @@ $("shareAlt").addEventListener("click", shareSend);
 // ======================= الإرسال المباشر من حساب تليغرام =======================
 const TG_API_ID = 0;          // يُعبّأ من my.telegram.org
 const TG_API_HASH = "";
+const TG_RELAY = "";       // عنوان الوسيط على Cloudflare، مثل zarsend.xxx.workers.dev
+// تحويل اتصال تليغرام إلى الوسيط (لأن تليغرام محجوب)
+if (TG_RELAY && window.WebSocket) {
+  const WS = window.WebSocket;
+  const Relay = function (url, proto) {
+    const m = String(url).match(/^wss:\/\/([a-z]+(?:-1)?)\.web\.telegram\.org(?::443)?\/(apiws(?:_test)?)$/);
+    if (m) url = `wss://${TG_RELAY}/${m[1]}/${m[2]}`;
+    return proto === undefined ? new WS(url) : new WS(url, proto);
+  };
+  Relay.prototype = WS.prototype;
+  ["CONNECTING", "OPEN", "CLOSING", "CLOSED"].forEach((k) => (Relay[k] = WS[k]));
+  window.WebSocket = Relay;
+}
 const TGKEY = "zarsend.tg";
 const tgCfg = () => { try { return JSON.parse(localStorage.getItem(TGKEY) || "{}"); } catch (e) { return {}; } };
 const tgPut = (c) => { localStorage.setItem(TGKEY, JSON.stringify(c)); tgState(); };
@@ -666,13 +679,18 @@ async function tgClient(fresh) {
       { connectionRetries: 5, useWSS: true, deviceModel: "ZAR Send", systemVersion: "iPhone", appVersion: "1.0", langCode: "ar" });
     try { tgCli.setLogLevel("none"); } catch (e) {}
   }
-  if (!tgCli.connected) await tgCli.connect();
+  if (!tgCli.connected) {
+    const cl = tgCli;
+    await Promise.race([cl.connect().then(() => cl.invoke(new T.Api.help.GetNearestDc())), sleep(20000).then(() => { throw new Error("NO_CONNECT"); })])
+      .catch(async (e) => { try { await cl.disconnect(); } catch (x) {} if (tgCli === cl) tgCli = null; throw e; });
+  }
   return tgCli;
 }
 const TGERR = {
   PHONE_NUMBER_INVALID: "رقم الهاتف غير صحيح.", PHONE_CODE_INVALID: "الرمز غير صحيح.", PHONE_CODE_EXPIRED: "انتهت صلاحية الرمز، أعِد المحاولة.",
   PASSWORD_HASH_INVALID: "كلمة المرور غير صحيحة.", PHONE_NUMBER_BANNED: "هذا الرقم محظور في تليغرام.",
   AUTH_KEY_UNREGISTERED: "انتهى تسجيل الدخول، اربط حسابك من جديد.", SESSION_REVOKED: "انتهى تسجيل الدخول، اربط حسابك من جديد.",
+  NO_CONNECT: "تعذّر الاتصال بتليغرام، تحقّق من الإنترنت ثم أعِد المحاولة.",
   CHAT_WRITE_FORBIDDEN: "لا تملك صلاحية الإرسال في هذه المجموعة.", CHANNEL_PRIVATE: "لم تعد عضوًا في هذه المجموعة.",
 };
 function tgErrText(e) {
@@ -736,7 +754,7 @@ async function tgLogin() {
     const me = await c.getMe();
     tgPut({ session: c.session.save(), me: [me.firstName, me.lastName].filter(Boolean).join(" ") || me.phone, groups: {} });
     tgGroups();
-  } catch (e) { tgView("busy", "تعذّر الربط: " + esc(tgErrText(e))); setTimeout(tgOpen, 2500); }
+  } catch (e) { tgFail("تعذّر الربط: " + tgErrText(e)); }
 }
 async function tgGroups() {
   tgView("busy", "جارٍ جلب المجموعات…");
@@ -749,7 +767,7 @@ async function tgGroups() {
       if (e.className === "Channel") list.push({ t: "c", id: e.id.toString(), h: e.accessHash.toString(), title: e.title });
       else if (e.className === "Chat" && !e.deactivated) list.push({ t: "g", id: e.id.toString(), title: e.title });
     }
-  } catch (e) { tgView("busy", "تعذّر جلب المجموعات: " + esc(tgErrText(e))); return; }
+  } catch (e) { tgFail("تعذّر جلب المجموعات: " + tgErrText(e)); return; }
   const c = tgCfg(), gs = c.groups || {};
   const opts = (sel) => '<option value="">— اختر —</option>' + list.map((g, i) => `<option value="${i}" ${sel && sel.id === g.id ? "selected" : ""}>${esc(g.title)}</option>`).join("");
   $("tgBody").innerHTML = `<div class="tgme">✓ مرتبط بحساب: ${esc(c.me || "")}</div>
@@ -769,6 +787,10 @@ async function tgGroups() {
     try { tgCli && await tgCli.disconnect(); } catch (e) {}
     tgCli = null; localStorage.removeItem(TGKEY); tgState(); tgOpen();
   };
+}
+function tgFail(msg) {
+  $("tgBody").innerHTML = `<div class="empty" style="margin-top:18vh;line-height:1.9">${esc(msg)}</div><button class="send" id="tgRetry">إعادة المحاولة</button>`;
+  $("tgRetry").onclick = tgOpen;
 }
 function tgOpen() {
   show("tg");
