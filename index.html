@@ -165,7 +165,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <button class="logbtn" id="tgOpen"><span>✈︎ حساب تليغرام</span><small id="tgState"></small></button>
   <button class="logbtn" id="logOpen" style="margin-top:12px"><span>🕘 السجل</span><small id="logCount"></small></button>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 20</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 21</div>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
@@ -663,6 +663,12 @@ function tgState() {
   const c = tgCfg();
   $("tgState").textContent = !c.session ? "غير مرتبط" : (c.groups && c.groups.tank && c.groups.name ? "مرتبط ✓" : "اختر المجموعات");
 }
+function tgDevice() {
+  const ua = navigator.userAgent, m = ua.match(/OS (\d+)[_.](\d+)(?:[_.](\d+))? like Mac/);
+  const model = /iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : (navigator.platform || "PC");
+  const sys = m ? "iOS " + [m[1], m[2], m[3]].filter(Boolean).join(".") : (navigator.platform || "Web");
+  return { deviceModel: model, systemVersion: sys, appVersion: "1.0", langCode: "ar", systemLangCode: "ar-IQ" };
+}
 let tgLib = null, tgCli = null;
 function loadTG() {
   if (window.TG) return Promise.resolve(window.TG);
@@ -677,7 +683,7 @@ async function tgClient(fresh) {
   if (fresh && tgCli) { try { await tgCli.disconnect(); } catch (e) {} tgCli = null; }
   if (!tgCli) {
     tgCli = new T.TelegramClient(new T.StringSession(fresh ? "" : (tgCfg().session || "")), TG_API_ID, TG_API_HASH,
-      { connectionRetries: 5, useWSS: true, deviceModel: "ZAR Send", systemVersion: "iPhone", appVersion: "1.0", langCode: "ar" });
+      { connectionRetries: 5, useWSS: true, ...tgDevice() });
     try { tgCli.setLogLevel("none"); } catch (e) {}
   }
   if (!tgCli.connected) {
@@ -729,6 +735,7 @@ function tgView(view, extra) {
     B.innerHTML = `<p>${esc((extra && extra.how) || "أرسل تليغرام رمزًا إلى حسابك، أدخِله هنا.")}</p>
     <div class="fld"><label>الرمز</label><input id="tgIn" class="ltr" inputmode="numeric" autocomplete="one-time-code"></div>${err}
     <button class="send" id="tgGo">دخول</button>
+    ${extra && extra.diag ? `<div style="direction:ltr;text-align:center;color:#475569;font-size:11px;margin-top:10px">${esc(extra.diag)}</div>` : ""}
     ${extra && extra.next ? `<button class="alt" id="tgResend">لم يصل الرمز؟ أعِد الإرسال${extra.next.trim() ? " " + esc(extra.next) : ""}</button>` : ""}`;
     if ($("tgResend")) $("tgResend").onclick = () => { const r = tgWait; tgWait = null; tgView("busy"); r && r("\u0000resend"); };
   }
@@ -769,7 +776,7 @@ async function tgLogin() {
     let phone, sent, err = null;
     for (;;) {                                   // الرقم وإرسال الرمز
       phone = (await tgAsk("phone", err ? { err } : null)).replace(/[^\d+]/g, "");
-      try { sent = await c.invoke(new Api.auth.SendCode({ phoneNumber: phone, apiId: TG_API_ID, apiHash: TG_API_HASH, settings: new Api.CodeSettings({}) })); break; }
+      try { sent = await c.invoke(new Api.auth.SendCode({ phoneNumber: phone, apiId: TG_API_ID, apiHash: TG_API_HASH, settings: new Api.CodeSettings({ currentNumber: true, allowAppHash: true }) })); break; }
       catch (e) { err = tgErrText(e); }
     }
     let user = null; err = null;
@@ -778,7 +785,8 @@ async function tgLogin() {
       tgFail("تليغرام يطلب ربط بريد إلكتروني بهذا الحساب قبل الدخول من تطبيق جديد. أضِف «بريد الدخول» من إعدادات تليغرام (الخصوصية والأمان) ثم أعِد المحاولة."); return;
     }
     while (!user) {                              // الرمز
-      const v = await tgAsk("code", { err, how: tgHow(sent.type), next: sent.nextType ? (tgNextHow(sent.nextType) || " ") : " " });
+      const diag = [sent.type && sent.type.className, sent.nextType && sent.nextType.className, sent.timeout].filter(Boolean).join(" · ").replace(/auth\.(SentCodeType|CodeType)/g, "");
+      const v = await tgAsk("code", { err, diag, how: tgHow(sent.type), next: sent.nextType ? (tgNextHow(sent.nextType) || " ") : " " });
       if (v === "\u0000resend") {
         try { sent = await c.invoke(new Api.auth.ResendCode({ phoneNumber: phone, phoneCodeHash: sent.phoneCodeHash })); err = null; }
         catch (e) { err = tgErrText(e); }
