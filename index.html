@@ -55,6 +55,12 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 .lg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;width:100%;text-align:right}
 .lg time{display:block;color:var(--mut);font-size:12.5px;margin-bottom:6px;direction:rtl}
 .lg div{white-space:pre-wrap;line-height:1.7;font-size:15.5px}
+.lst{display:block;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px}
+.lst .wait{color:var(--warn);font-weight:700}
+.lst .okk{color:var(--acc);font-weight:800}
+.rcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rc{background:#1e293b;border-radius:999px;padding:2px 10px;font-size:15px}
+.rp{margin-top:6px;line-height:1.6;color:var(--txt)} .rp i{color:var(--mut);font-style:normal;font-size:12px}
 .lgday{color:var(--mut);font-size:13px;font-weight:700;margin:16px 6px 8px}
 .empty{color:var(--mut);text-align:center;margin-top:30vh}
 .clr{margin:18px auto 0;display:block;color:var(--err);font-size:14px;padding:10px}
@@ -165,7 +171,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <button class="logbtn" id="tgOpen"><span>✈︎ حساب تليغرام</span><small id="tgState"></small></button>
   <button class="logbtn" id="logOpen" style="margin-top:12px"><span>🕘 السجل</span><small id="logCount"></small></button>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 21</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 22</div>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
@@ -231,7 +237,8 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 
 <!-- السجل -->
 <section id="log" class="screen">
-  <div class="sumhead"><h2>🕘 السجل</h2><button class="x" id="logClose" style="background:#1e293b">✕</button></div>
+  <div class="sumhead"><h2>🕘 السجل</h2><div style="display:flex;gap:8px"><button class="x" id="logRef" style="background:#1e293b">⟳</button><button class="x" id="logClose" style="background:#1e293b">✕</button></div></div>
+  <div id="logSt" style="color:var(--mut);font-size:12.5px;margin:-6px 6px 6px;min-height:16px"></div>
   <div id="logList"></div>
 </section>
 
@@ -630,8 +637,8 @@ $("send").addEventListener("click", async () => {
   const { text, files } = collect();
   $("sendingTxt").textContent = "جارٍ الإرسال إلى «" + g.title + "»…"; $("sending").classList.add("on");
   try {
-    await tgSend(files, text, g);
-    addLog(text); $("doneTxt").textContent = "وصلت الصور مع الرسالة إلى «" + g.title + "»."; show("done");
+    const ids = await tgSend(files, text, g);
+    addLog(text, { g, ids, key: logKeyOf() }); $("doneTxt").textContent = "وصلت الصور مع الرسالة إلى «" + g.title + "»."; show("done");
   } catch (e) {
     toast("تعذّر الإرسال: " + tgErrText(e) + "\nيمكنك المحاولة مجدّدًا أو المشاركة عبر قائمة الآيفون.", 6000);
   } finally { $("sending").classList.remove("on"); }
@@ -714,7 +721,10 @@ function tgPeer(g) {
 async function tgSend(files, text, g) {
   const c = await tgClient(); const T = window.TG;
   const cf = await Promise.all(files.map(async (f) => new T.CustomFile(f.name, f.size, "", T.Buffer.from(await f.arrayBuffer()))));
-  try { await c.sendFile(tgPeer(g), { file: cf, caption: text, workers: 3 }); }
+  try {
+    const r = await c.sendFile(tgPeer(g), { file: cf, caption: text, workers: 3 });
+    return [].concat(r || []).map((m) => m && m.id).filter(Boolean);
+  }
   catch (e) {
     const m = e && e.errorMessage;
     if (m === "AUTH_KEY_UNREGISTERED" || m === "SESSION_REVOKED" || m === "USER_DEACTIVATED") { const k = tgCfg(); delete k.session; tgPut(k); tgCli = null; }
@@ -856,12 +866,22 @@ tgState();
 // ======================= السجل (الكتابة ووقت الإرسال بس) =======================
 const LOGKEY = "zarsend.log";
 const getLog = () => { try { return JSON.parse(localStorage.getItem(LOGKEY) || "[]"); } catch (e) { return []; } };
-function addLog(text) {
-  const L = getLog(); L.unshift({ t: Date.now(), text });
+function logKeyOf() {
+  if (S.vals.plate) return { k: "p", v: S.vals.plate };
+  if (S.vals.name) return { k: "n", v: S.vals.name.split(" ").slice(0, 3).join(" ") };
+  return null;
+}
+function addLog(text, extra) {
+  const L = getLog(); L.unshift(Object.assign({ t: Date.now(), text }, extra || {}));
   localStorage.setItem(LOGKEY, JSON.stringify(L.slice(0, 5000)));
   logCount();
 }
-function logCount() { const n = getLog().length; $("logCount").textContent = n ? "عدد الرسائل: " + n : ""; }
+const isDone = (e) => e.st && ((e.st.reacts || []).length || (e.st.replies || []).length);
+function logCount() {
+  const L = getLog(), n = L.length, since = Date.now() - 14 * 864e5;
+  const w = L.filter((e) => e.ids && e.t > since && !isDone(e)).length;
+  $("logCount").textContent = n ? "عدد الرسائل: " + n + (w ? " · ⏳ " + w + " بانتظار الرد" : "") : "";
+}
 const fmtDay = (d) => d.toLocaleDateString("ar-IQ-u-nu-latn", { weekday: "long", year: "numeric", month: "numeric", day: "numeric" });
 const fmtTime = (d) => d.toLocaleTimeString("ar-IQ-u-nu-latn", { hour: "numeric", minute: "2-digit" });
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -871,14 +891,69 @@ function openLog() {
   L.forEach((e, i) => {
     const d = new Date(e.t), dd = fmtDay(d);
     if (dd !== day) { day = dd; html += `<div class="lgday">${dd}</div>`; }
-    html += `<button class="lg" data-i="${i}"><time>${fmtTime(d)}</time><div>${esc(e.text)}</div></button>`;
+    html += `<button class="lg" data-i="${i}"><time>${fmtTime(d)}</time><div>${esc(e.text)}</div>${e.ids ? `<section class="lst" id="lst${i}">${stHtml(e.st)}</section>` : ""}</button>`;
   });
   $("logList").innerHTML = L.length ? html + '<button class="clr" id="logClear">مسح السجل بالكامل</button>'
                                     : '<div class="empty">لا توجد رسائل بعد</div>';
   show("log");
+  logCheck();
+}
+// ======================= متابعة الردود والرياكشن من الكروب =======================
+function stHtml(st) {
+  if (!st) return '<span class="wait">⏳ بانتظار الرد</span>';
+  const r = (st.reacts || []).map((x) => `<span class="rc">${esc(x.e)}${x.c > 1 ? " " + x.c : ""}</span>`).join("");
+  const rp = (st.replies || []).map((x) => `<div class="rp"><b>${esc(x.who || "")}</b>${x.q ? "" : " <i>(بدون اقتباس)</i>"}: ${esc(x.text || "")}</div>`).join("");
+  if (!r && !rp) return '<span class="wait">⏳ بانتظار الرد</span>';
+  return `<span class="okk">✅ تمّ الرد</span>${r ? `<div class="rcs">${r}</div>` : ""}${rp}`;
+}
+const norm = (t) => (t || "").toUpperCase().replace(/[\s\-_.]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+const senderName = (m) => { const u = m.sender || m._sender; return u ? ([u.firstName, u.lastName].filter(Boolean).join(" ") || u.title || u.username || "") : ""; };
+function reactOf(m) {
+  const res = (m.reactions && m.reactions.results) || [];
+  return res.map((x) => ({ e: (x.reaction && (x.reaction.emoticon || (x.reaction.className === "ReactionPaid" ? "⭐" : "✨"))) || "✨", c: x.count || 1 }));
+}
+let logChecking = false;
+async function logCheck() {
+  if (logChecking || !tgCfg().session) return;
+  const L = getLog(), since = Date.now() - 14 * 864e5;
+  const todo = L.map((e, i) => ({ e, i })).filter((x) => x.e.ids && x.e.ids.length && x.e.g && x.e.t > since);
+  if (!todo.length) return;
+  logChecking = true; $("logSt").textContent = "⟳ جارٍ التحقق من الردود…";
+  try {
+    const c = await tgClient();
+    const groups = {};
+    todo.forEach((x) => { const k = x.e.g.t + x.e.g.id; (groups[k] = groups[k] || { g: x.e.g, items: [] }).items.push(x); });
+    for (const k in groups) {
+      const { g, items } = groups[k], peer = tgPeer(g);
+      const allIds = items.flatMap((x) => x.e.ids), minId = Math.min(...allIds);
+      const own = await c.getMessages(peer, { ids: allIds });
+      const byId = {}; own.forEach((m) => { if (m) byId[m.id] = m; });
+      const later = await c.getMessages(peer, { minId, limit: 500 });
+      for (const { e, i } of items) {
+        const reacts = {};
+        e.ids.forEach((id) => byId[id] && reactOf(byId[id]).forEach((r) => { reacts[r.e] = Math.max(reacts[r.e] || 0, r.c); }));
+        const last = Math.max(...e.ids), key = e.key && norm(e.key.v);
+        const replies = [];
+        for (const m of later) {
+          if (!m || m.out || m.id <= last || !m.message) continue;
+          const to = m.replyTo && m.replyTo.replyToMsgId;
+          const quoted = to && e.ids.includes(to);
+          const mentioned = !to && key && key.length >= 4 && norm(m.message).includes(key);
+          if (quoted || mentioned) replies.push({ id: m.id, who: senderName(m), text: m.message.slice(0, 300), q: !!quoted });
+        }
+        replies.sort((a, b) => a.id - b.id);
+        e.st = { reacts: Object.entries(reacts).map(([k2, v]) => ({ e: k2, c: v })), replies };
+        const box = $("lst" + i); if (box) box.innerHTML = stHtml(e.st);
+      }
+    }
+    localStorage.setItem(LOGKEY, JSON.stringify(L)); logCount();
+    $("logSt").textContent = "آخر تحقق: " + fmtTime(new Date());
+  } catch (err) { $("logSt").textContent = "تعذّر التحقق من الردود: " + tgErrText(err); }
+  finally { logChecking = false; }
 }
 $("logOpen").addEventListener("click", openLog);
 $("logClose").addEventListener("click", () => show("home"));
+$("logRef").addEventListener("click", () => logCheck());
 $("logList").addEventListener("click", (e) => {
   if (e.target.id === "logClear") {
     if (confirm("هل تريد مسح السجل بالكامل؟")) { localStorage.removeItem(LOGKEY); logCount(); openLog(); }
@@ -889,6 +964,8 @@ $("logList").addEventListener("click", (e) => {
   navigator.clipboard.writeText(t).then(() => toast("✓ تمّ النسخ"), () => toast("تعذّر النسخ"));
 });
 logCount();
+setTimeout(() => logCheck(), 1500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) logCheck(); });
 
 // قائمة المطلوب بكل زر بالرئيسية (من الخطوات نفسها)
 document.querySelectorAll("[data-req]").forEach((ul) => {
