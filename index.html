@@ -171,7 +171,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <button class="logbtn" id="tgOpen"><span>✈︎ حساب تليغرام</span><small id="tgState"></small></button>
   <button class="logbtn" id="logOpen" style="margin-top:12px"><span>🕘 السجل</span><small id="logCount"></small></button>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 22</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 23</div>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
@@ -473,12 +473,6 @@ function warp(cv, q, kind) {
   ox.putImageData(od, 0, 0);
   return out;
 }
-function scaled(cv, maxSide) {
-  const s = Math.min(1, maxSide / Math.max(cv.width, cv.height));
-  if (s === 1) return cv;
-  const o = document.createElement("canvas"); o.width = Math.round(cv.width * s); o.height = Math.round(cv.height * s);
-  o.getContext("2d").drawImage(cv, 0, 0, o.width, o.height); return o;
-}
 const toBlob = (cv, q = 0.86) => new Promise((r) => cv.toBlob(r, "image/jpeg", q));
 
 // ======================= شاشة المراجعة (سحب الزوايا) =======================
@@ -497,7 +491,10 @@ async function review(cv, inner) {
   c.style.width = dw + "px"; c.style.height = dh + "px"; c.style.left = R.ox + "px"; c.style.top = R.oy + "px";
   c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height);
   if (d.kind === "photo") {
-    R.quad = null; $("rvsvg").innerHTML = ""; $("rvHint").textContent = "";
+    const mx = cv.width * 0.04, my = cv.height * 0.04;
+    R.quad = [[mx, my], [cv.width - mx, my], [cv.width - mx, cv.height - my], [mx, cv.height - my]];
+    $("rvHint").textContent = "اسحبِ الزوايا حول السيارة لقصّ الصورة";
+    drawQuad();
     return;
   }
   const fb = inner || (() => { const mx = cv.width * 0.06, my = cv.height * 0.06; return [[mx, my], [cv.width - mx, my], [cv.width - mx, cv.height - my], [mx, cv.height - my]]; })();
@@ -544,7 +541,7 @@ async function accept() {
   const k = curDoc(), d = DOCS[k];
   $("busy").style.display = "grid"; await nextFrame(); await sleep(16);
   try {
-    const out = d.kind === "photo" ? scaled(R.cv, 2000) : warp(R.cv, R.quad, d.kind);
+    const out = warp(R.cv, R.quad, d.kind);
     const blob = await toBlob(out);
     if (S.shots[k]) URL.revokeObjectURL(S.shots[k].url);
     S.shots[k] = { blob, url: URL.createObjectURL(blob) };
