@@ -63,6 +63,13 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 .rp{margin-top:6px;line-height:1.6;color:var(--txt)} .rp i{color:var(--mut);font-style:normal;font-size:12px}
 .lgday{color:var(--mut);font-size:13px;font-weight:700;margin:16px 6px 8px}
 .empty{color:var(--mut);text-align:center;margin-top:30vh}
+.lpics{display:inline-block;margin-top:9px;background:#1e293b;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:700}
+#pics .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 2px 20px}
+#pics figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#pics img{width:100%;height:170px;object-fit:contain;background:#000;display:block}
+#pics figcaption{font-size:12.5px;padding:7px 8px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:6px}
+#pics figcaption button{background:var(--acc);color:#052e16;border-radius:9px;padding:6px 10px;font-weight:800;font-size:12.5px}
+.nocrop{flex:0 0 auto!important;background:#334155;padding:17px 14px!important}
 .clr{margin:18px auto 0;display:block;color:var(--err);font-size:14px;padding:10px}
 
 /* ---------- الكاميرا ---------- */
@@ -171,7 +178,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <button class="logbtn" id="tgOpen"><span>✈︎ حساب تليغرام</span><small id="tgState"></small></button>
   <button class="logbtn" id="logOpen" style="margin-top:12px"><span>🕘 السجل</span><small id="logCount"></small></button>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 23</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:18px">النسخة 24</div>
   <div class="install" id="install">📲 <b>لتثبيته كتطبيق:</b> اضغط زر المشاركة <b>⬆︎</b> في الأسفل، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 </section>
 
@@ -207,7 +214,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
     <svg id="rvsvg"></svg>
     <canvas class="loupe" id="loupe" width="240" height="240"></canvas>
   </div>
-  <div class="rvbot"><button class="retake" id="rvRetake">↺ إعادة التصوير</button><button class="ok" id="rvOk">قبول ✓</button></div>
+  <div class="rvbot"><button class="retake" id="rvRetake">↺ إعادة التصوير</button><button class="nocrop" id="rvFull">بدون قص</button><button class="ok" id="rvOk">قبول ✓</button></div>
   <div class="busy" id="busy">⏳ لحظةً من فضلك…</div>
 </section>
 
@@ -240,6 +247,12 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   <div class="sumhead"><h2>🕘 السجل</h2><div style="display:flex;gap:8px"><button class="x" id="logRef" style="background:#1e293b">⟳</button><button class="x" id="logClose" style="background:#1e293b">✕</button></div></div>
   <div id="logSt" style="color:var(--mut);font-size:12.5px;margin:-6px 6px 6px;min-height:16px"></div>
   <div id="logList"></div>
+</section>
+
+<section id="pics" class="screen">
+  <div class="sumhead"><h2>🖼 الصور الأصلية</h2><div style="display:flex;gap:8px"><button class="x" id="picsAll" style="background:var(--acc);color:#052e16;width:auto;padding:0 14px;font-size:14px;font-weight:800">حفظ الكل</button><button class="x" id="picsClose" style="background:#1e293b">✕</button></div></div>
+  <div id="picsTxt" style="color:var(--mut);font-size:13px;margin:-4px 6px 10px;white-space:pre-wrap"></div>
+  <div class="grid" id="picsGrid"></div>
 </section>
 
 <div class="toast" id="toast"></div>
@@ -353,6 +366,9 @@ async function shoot() {
     src.width = v.videoWidth; src.height = v.videoHeight; src.getContext("2d").drawImage(v, 0, 0);
     return review(src, null);
   }
+  const full = document.createElement("canvas"); full.width = v.videoWidth; full.height = v.videoHeight;
+  full.getContext("2d").drawImage(v, 0, 0);
+  const origP = toBlob(fit(full, 2200), 0.88);        // الصورة كاملة (حتى اللي برا الإطار) تنحفظ كأصل
   const fr = frameInVideo();
   const mx = fr.w * 0.12, my = fr.h * 0.12;           // شوية برا الإطار حتى نلكه حافة الورقة
   const x0 = Math.max(0, fr.x - mx), y0 = Math.max(0, fr.y - my);
@@ -360,7 +376,7 @@ async function shoot() {
   src.width = Math.round(x1 - x0); src.height = Math.round(y1 - y0);
   src.getContext("2d").drawImage(v, x0, y0, x1 - x0, y1 - y0, 0, 0, src.width, src.height);
   const inner = [[fr.x - x0, fr.y - y0], [fr.x - x0 + fr.w, fr.y - y0], [fr.x - x0 + fr.w, fr.y - y0 + fr.h], [fr.x - x0, fr.y - y0 + fr.h]];
-  review(src, inner);
+  review(src, inner, origP);
 }
 
 // ======================= كشف حواف الورقة =======================
@@ -473,13 +489,19 @@ function warp(cv, q, kind) {
   ox.putImageData(od, 0, 0);
   return out;
 }
+function fit(cv, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(cv.width, cv.height));
+  if (s === 1) return cv;
+  const o = document.createElement("canvas"); o.width = Math.round(cv.width * s); o.height = Math.round(cv.height * s);
+  o.getContext("2d").drawImage(cv, 0, 0, o.width, o.height); return o;
+}
 const toBlob = (cv, q = 0.86) => new Promise((r) => cv.toBlob(r, "image/jpeg", q));
 
 // ======================= شاشة المراجعة (سحب الزوايا) =======================
 const R = { cv: null, quad: null, scale: 1, ox: 0, oy: 0, drag: -1 };
-async function review(cv, inner) {
+async function review(cv, inner, orig) {
   const d = DOCS[curDoc()];
-  R.cv = cv;
+  R.cv = cv; R.orig = orig || null;
   show("review");
   $("rvLabel").textContent = d.label;
   await nextFrame();
@@ -537,16 +559,17 @@ function loupe(p) {
   stg.addEventListener("pointerup", up); stg.addEventListener("pointercancel", up);
 })();
 
-async function accept() {
+async function accept(full) {
   const k = curDoc(), d = DOCS[k];
   $("busy").style.display = "grid"; await nextFrame(); await sleep(16);
   try {
-    const out = warp(R.cv, R.quad, d.kind);
+    const out = full === true ? fit(R.cv, 2000) : warp(R.cv, R.quad, d.kind);
     const blob = await toBlob(out);
+    const orig = (R.orig && await R.orig) || await toBlob(fit(R.cv, 2200), 0.88);
     if (S.shots[k]) URL.revokeObjectURL(S.shots[k].url);
-    S.shots[k] = { blob, url: URL.createObjectURL(blob) };
+    S.shots[k] = { blob, url: URL.createObjectURL(blob), orig };
   } finally { $("busy").style.display = "none"; }
-  R.cv = null;
+  R.cv = null; R.orig = null;
   if (S.returnToSum) { S.returnToSum = false; camOff(); return openSum(); }
   S.idx++;
   if (S.idx >= S.flow.steps.length) { camOff(); openSum(); }
@@ -606,8 +629,17 @@ function validate() {
 }
 $("thumbs").addEventListener("click", (e) => {
   const b = e.target.closest(".th"); if (!b) return;
-  S.idx = +b.dataset.i; S.returnToSum = true; openStep();
+  S.idx = +b.dataset.i; S.returnToSum = true;
+  const sh = S.shots[curDoc()];
+  if (sh && sh.orig) recrop(sh.orig); else openStep();
 });
+async function recrop(blob) {           // إعادة القص من الصورة الأصلية (بدون إعادة تصوير)
+  const img = new Image(); img.src = URL.createObjectURL(blob);
+  try { await img.decode(); } catch (e) { return openStep(); }
+  const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  c.getContext("2d").drawImage(img, 0, 0); URL.revokeObjectURL(img.src);
+  review(c, null, blob);
+}
 function collect() {
   const text = $("msg").value.trim();
   const files = S.flow.steps.map((k, i) => new File([S.shots[k].blob], `${i + 1}-${k}.jpg`, { type: "image/jpeg" }));
@@ -620,7 +652,7 @@ async function shareSend() {
   if (!navigator.canShare || !navigator.canShare({ files })) {
     toast("هذا المتصفح لا يدعم المشاركة، افتح التطبيق من Safari على الآيفون.", 4000); return;
   }
-  const ok = () => { addLog(text); $("doneTxt").textContent = "إذا لم يظهر النص مع الصور في تليغرام فالصقه، فقد نُسِخ تلقائيًّا."; show("done"); };
+  const ok = () => { const t0 = Date.now(); addLog(text, { t: t0, pics: 1 }); savePics(t0); $("doneTxt").textContent = "إذا لم يظهر النص مع الصور في تليغرام فالصقه، فقد نُسِخ تلقائيًّا."; show("done"); };
   try { await navigator.share({ files, text }); ok(); }
   catch (e) {
     if (e && e.name === "AbortError") return;
@@ -635,7 +667,7 @@ $("send").addEventListener("click", async () => {
   $("sendingTxt").textContent = "جارٍ الإرسال إلى «" + g.title + "»…"; $("sending").classList.add("on");
   try {
     const ids = await tgSend(files, text, g);
-    addLog(text, { g, ids, key: logKeyOf() }); $("doneTxt").textContent = "وصلت الصور مع الرسالة إلى «" + g.title + "»."; show("done");
+    const t0 = Date.now(); addLog(text, { g, ids, key: logKeyOf(), t: t0, pics: 1 }); savePics(t0); $("doneTxt").textContent = "وصلت الصور مع الرسالة إلى «" + g.title + "»."; show("done");
   } catch (e) {
     toast("تعذّر الإرسال: " + tgErrText(e) + "\nيمكنك المحاولة مجدّدًا أو المشاركة عبر قائمة الآيفون.", 6000);
   } finally { $("sending").classList.remove("on"); }
@@ -888,7 +920,7 @@ function openLog() {
   L.forEach((e, i) => {
     const d = new Date(e.t), dd = fmtDay(d);
     if (dd !== day) { day = dd; html += `<div class="lgday">${dd}</div>`; }
-    html += `<button class="lg" data-i="${i}"><time>${fmtTime(d)}</time><div>${esc(e.text)}</div>${e.ids ? `<section class="lst" id="lst${i}">${stHtml(e.st)}</section>` : ""}</button>`;
+    html += `<button class="lg" data-i="${i}"><time>${fmtTime(d)}</time><div>${esc(e.text)}</div>${e.pics ? `<span class="lpics" data-t="${e.t}">🖼 الصور الأصلية</span>` : ""}${e.ids ? `<section class="lst" id="lst${i}">${stHtml(e.st)}</section>` : ""}</button>`;
   });
   $("logList").innerHTML = L.length ? html + '<button class="clr" id="logClear">مسح السجل بالكامل</button>'
                                     : '<div class="empty">لا توجد رسائل بعد</div>';
@@ -956,12 +988,56 @@ $("logList").addEventListener("click", (e) => {
     if (confirm("هل تريد مسح السجل بالكامل؟")) { localStorage.removeItem(LOGKEY); logCount(); openLog(); }
     return;
   }
+  const pb = e.target.closest(".lpics"); if (pb) { openPics(+pb.dataset.t); return; }
   const b = e.target.closest(".lg"); if (!b) return;
   const t = getLog()[+b.dataset.i].text;
   navigator.clipboard.writeText(t).then(() => toast("✓ تمّ النسخ"), () => toast("تعذّر النسخ"));
 });
 logCount();
 setTimeout(() => logCheck(), 1500);
+
+// ======================= حفظ الصور الأصلية (قبل القص) لآخر 25 طلب =======================
+const PICS_KEEP = 25;
+function picsDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("zarsend", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("pics");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idb(mode, fn) {
+  const db = await picsDB();
+  return new Promise((res, rej) => { const tx = db.transaction("pics", mode), st = tx.objectStore("pics"); const out = fn(st); tx.oncomplete = () => res(out.result !== undefined ? out.result : out); tx.onerror = () => rej(tx.error); });
+}
+async function savePics(t) {
+  try {
+    const items = S.flow.steps.map((k) => ({ label: DOCS[k].label, orig: S.shots[k].orig || S.shots[k].blob, sent: S.shots[k].blob }));
+    await idb("readwrite", (st) => st.put({ text: $("msg").value.trim(), items }, t));
+    const keys = await idb("readonly", (st) => st.getAllKeys());
+    const old = keys.sort((a, b) => b - a).slice(PICS_KEEP);
+    if (old.length) await idb("readwrite", (st) => { old.forEach((k) => st.delete(k)); return {}; });
+    const keep = new Set(keys.sort((a, b) => b - a).slice(0, PICS_KEEP));
+    const L = getLog(); let ch = false; L.forEach((e) => { if (e.pics && !keep.has(e.t)) { delete e.pics; ch = true; } });
+    if (ch) localStorage.setItem(LOGKEY, JSON.stringify(L));
+  } catch (e) { console.log("savePics", e); }
+}
+let picsCur = null;
+async function openPics(t) {
+  let rec = null;
+  try { rec = await idb("readonly", (st) => st.get(t)); } catch (e) {}
+  if (!rec) { toast("الصور غير محفوظة لهذا الطلب"); return; }
+  picsCur = rec.items.map((x, i) => new File([x.orig], `${i + 1}-original.jpg`, { type: "image/jpeg" }));
+  $("picsTxt").textContent = rec.text;
+  $("picsGrid").innerHTML = rec.items.map((x, i) => `<figure><img src="${URL.createObjectURL(x.orig)}"><figcaption><span>${x.label}</span><button data-i="${i}">حفظ</button></figcaption></figure>`).join("");
+  show("pics");
+}
+async function sharePics(files) {
+  try { await navigator.share({ files }); }
+  catch (e) { if (!e || e.name !== "AbortError") toast("تعذّر الحفظ: " + (e && e.message || e)); }
+}
+$("picsGrid").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) sharePics([picsCur[+b.dataset.i]]); });
+$("picsAll").addEventListener("click", () => picsCur && sharePics(picsCur));
+$("picsClose").addEventListener("click", () => { $("picsGrid").querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src)); openLog(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) logCheck(); });
 
 // قائمة المطلوب بكل زر بالرئيسية (من الخطوات نفسها)
@@ -988,7 +1064,8 @@ $("camBack").addEventListener("click", backFromCam);
 $("chBack").addEventListener("click", backFromCam);
 $("camClose").addEventListener("click", () => { if (confirm("هل تريد الخروج وإلغاء الصور؟")) { camOff(); show("home"); } });
 $("rvRetake").addEventListener("click", () => { R.cv = null; openStep(); });
-$("rvOk").addEventListener("click", accept);
+$("rvOk").addEventListener("click", () => accept(false));
+$("rvFull").addEventListener("click", () => accept(true));
 $("sumClose").addEventListener("click", () => { if (confirm("هل تريد إلغاء هذا الطلب؟")) show("home"); });
 $("doneHome").addEventListener("click", () => show("home"));
 addEventListener("resize", () => { if ($("cam").classList.contains("on") && S.flow) layoutFrame(DOCS[curDoc()].kind); });
